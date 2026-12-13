@@ -1,0 +1,16 @@
+# Külső összetevők / Third-party components
+
+A tároló csak saját forráskódot tartalmaz. Az alábbi összetevőket a fordítás (`tools/fetch_deps.sh`) vagy a felhasználó tölti le a hivatalos forrásukból, rögzített ellenőrzőösszeggel.
+
+| Összetevő | Verzió | Licenc | Forrás | Hogyan kerül a pendrive-ra |
+|---|---|---|---|---|
+| wllama (`@wllama/wllama`, `@wllama/wllama-compat`) – a llama.cpp WebAssembly-változata | 4.0.0 | MIT | https://github.com/ngxson/wllama | fordításkor, npm-ről (`engine.js`, `core.wasm`, `compat.wasm`) |
+| llama.cpp (a wllama része) | – | MIT, © The ggml authors | https://github.com/ggml-org/llama.cpp | a wllama fájljaiban |
+| Ubuntu 24.04 magyar nyelvi csomagok (language-pack-hu, language-pack-gnome-hu, hunspell-hu, hyphen-hu, libreoffice-l10n-hu) | lásd `tools/fetch_deps.sh` | GPL / LGPL / MPL (csomagonként a `/usr/share/doc/*/copyright` szerint) | http://archive.ubuntu.com/ubuntu | fordításkor |
+| nvme-cli | 2.8-1ubuntu0.1 | GPL-2.0 | http://archive.ubuntu.com/ubuntu | fordításkor |
+| Ventoy | a felhasználó telepíti | GPL-3.0 | https://www.ventoy.net/ | nem része a kiadásnak |
+| Linux Mint 22.3 | a felhasználó tölti le | GPL és egyéb szabad licencek | https://linuxmint.com/ | nem része a kiadásnak |
+| antiX 26.1 | a felhasználó tölti le | GPL és egyéb szabad licencek | https://antixlinux.com/ | nem része a kiadásnak |
+| Qwen3-0.6B / Qwen3-1.7B (GGUF) | a felhasználó tölti le | Apache-2.0, © Qwen Team | https://huggingface.co/Qwen/Qwen3-0.6B-GGUF, https://huggingface.co/unsloth/Qwen3-1.7B-GGUF | nem része a kiadásnak |
+
+The MIT license text for wllama and llama.cpp is included in their upstream packages; the Apache-2.0 text is at https://www.apache.org/licenses/LICENSE-2.0.

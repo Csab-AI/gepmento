@@ -1,0 +1,7 @@
+# Második rajt: az eredeti ORDER helyett, ugyanabban a (betűrendi) sorrendben futtatja a casper-bottom lépéseket,
+# így a 99masodikrajt is lefut a végén. Kiadásfüggetlen.
+for _rajt_s in /scripts/casper-bottom/[0-9]*; do
+	[ -x "$_rajt_s" ] || continue
+	"$_rajt_s" "$@"
+	[ -e /conf/param.conf ] && . /conf/param.conf
+done

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Második rajt: a telepítő felület bemásolása az élő rendszerbe, automatikus indítással
+PREREQ=""
+case $1 in prereqs) echo "$PREREQ"; exit 0 ;; esac
+[ -d /masodik-rajt ] || exit 0
+[ -n "${rootmnt}" ] || exit 0
+mkdir -p "${rootmnt}/opt/masodik-rajt" "${rootmnt}/etc/xdg/autostart" "${rootmnt}/usr/share/applications"
+cp -a /masodik-rajt/. "${rootmnt}/opt/masodik-rajt/"
+chmod -R a+rX "${rootmnt}/opt/masodik-rajt"
+chmod 0755 "${rootmnt}/opt/masodik-rajt/rajt-telepit.sh" "${rootmnt}/opt/masodik-rajt/rajt_gui.py"
+cp /masodik-rajt/masodik-rajt.desktop "${rootmnt}/etc/xdg/autostart/masodik-rajt.desktop"
+sed 's/ --autostart//' /masodik-rajt/masodik-rajt.desktop > "${rootmnt}/usr/share/applications/masodik-rajt.desktop"
+exit 0

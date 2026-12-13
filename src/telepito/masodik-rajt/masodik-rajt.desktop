@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Második rajt – telepítés
+Comment=Gépfelmérés, teljes lemeztörlés és Linux Mint telepítés
+Exec=/usr/bin/python3 -I -B /opt/masodik-rajt/rajt_gui.py --autostart
+Icon=system-software-install
+Terminal=false
+Categories=System;
+X-GNOME-Autostart-enabled=true

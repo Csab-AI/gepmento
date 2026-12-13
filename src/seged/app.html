@@ -1,0 +1,34 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Segéd – ezen a gépen</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:20px;color:#18373d;background:#f1f4ee;font:17px/1.5 "Noto Sans","Segoe UI",sans-serif}
+h1,h2,p{margin:0 0 10px}h1{font-size:30px}h2{font-size:19px}section{border-radius:14px;padding:18px;border:1px solid #dfe7df;margin-bottom:14px;background:#fff}
+.hero{background:#12363c;color:#fff}.hero p{max-width:760px}
+.tudni{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tudni div{background:#f5f8f5;border-radius:10px;padding:12px;font-size:15px}.tudni b{display:block;margin-bottom:4px}
+.jo b{color:#0a6351}.nem b{color:#a3261b}.var b{color:#8a5a00}.tudni ul{margin:0;padding-left:18px}
+main{display:grid;grid-template-columns:1fr 1.6fr;gap:14px}
+#lista details{margin-bottom:6px}#lista summary{font-weight:600;cursor:pointer;padding:4px 0}#lista button{display:block;width:100%;text-align:left;margin:4px 0;background:#e9f1ea;color:#174b43;font-weight:500}
+button,textarea{font:inherit;border-radius:10px;border:1px solid #cedad1;padding:9px 12px;color:inherit;background:#fff}
+button{background:#096452;color:#fff;border:0;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}.minor{background:#e5eee7;color:#19554b}
+#uzenetek{max-height:430px;overflow:auto;margin:10px 0}.buborek{background:#eaf2eb;border-radius:12px;padding:12px;margin-bottom:10px;white-space:pre-wrap}
+.buborek b{display:block;font-size:13px;margin-bottom:4px}.te{background:#153a42;color:#fff;margin-left:14%}.ai{background:#fff6e0}
+textarea{width:100%;resize:vertical}.sor{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#allapot{font-size:14px;color:#4e6467}.megj{font-size:14px;color:#4e6467}
+@media(max-width:800px){main,.tudni{grid-template-columns:1fr}}
+</style>
+<section class="hero"><div class="sor"><h1>Segéd</h1><button class="minor" id="kilep">Bezárás</button></div>
+<p>Kérdezz a gép használatáról. Minden ezen a gépen marad, internet nem kell hozzá.</p></section>
+<section><div class="tudni">
+<div class="jo"><b>Mire jó?</b><ul><li>Mindennapi kérdések: wifi, nyomtatás, fájlok, programok, frissítés.</li><li>Megmondja, hol találsz egy beállítást.</li><li>A bal oldali kérdésekre ellenőrzött, előre megírt választ ad.</li></ul></div>
+<div class="nem"><b>Mire nem jó?</b><ul><li>Nem látja a képernyőt, és nem állít át semmit.</li><li>Nem tud jelszót visszaállítani, nem javít hibás gépet.</li><li>Jogi, egészségügyi, pénzügyi kérdésekben ne rá hagyatkozz.</li></ul></div>
+<div class="var"><b>Mit várj tőle?</b><ul><li>A kész válaszok azonnal jönnek és megbízhatók.</li><li>A szabad kérdésekre egy kis helyi AI felel: lassú, és <b style="display:inline">tévedhet</b>. Ha fontos, kérdezz meg egy embert is.</li><li>Soha ne írj ide jelszót vagy bankkártyaszámot.</li></ul></div>
+</div></section>
+<main>
+<section><h2>Gyakori kérdések</h2><div id="lista"></div></section>
+<section><div class="sor"><h2>Kérdezz</h2><span id="mod" class="megj">Kész válaszok</span></div>
+<div id="uzenetek" aria-live="polite"></div>
+<form><textarea id="kerdes" rows="3" maxlength="400" placeholder="Például: Hogyan nyomtatok ki egy dokumentumot?" aria-label="Kérdés"></textarea>
+<div class="sor"><button type="button" class="minor" id="torol">Beszélgetés törlése</button><button id="kuld">Kérdezek</button></div></form>
+<div class="sor" style="margin-top:12px"><button type="button" class="minor" id="ai">Helyi AI bekapcsolása</button><span id="allapot">A kész válaszok azonnal működnek.</span></div>
+<p class="megj">Az AI csak akkor fut, ha bekapcsolod, és bezáráskor leáll. Amíg fut, a gép lassabb lehet.</p></section>
+</main>
+<script type="module" src="app.js"></script></html>

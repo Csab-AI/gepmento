@@ -1,0 +1,25 @@
+#include <winuser.h>
+1 RT_MANIFEST "app.manifest"
+1 VERSIONINFO
+FILEVERSION 0,9,0,0
+PRODUCTVERSION 0,9,0,0
+FILEOS 0x4
+FILETYPE 0x1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040E04B0"
+  BEGIN
+   VALUE "CompanyName", "Darabos Csaba"
+   VALUE "FileDescription", "Masodik rajt - Gepfelmeres"
+   VALUE "FileVersion", "0.9"
+   VALUE "ProductName", "Masodik rajt"
+   VALUE "ProductVersion", "0.9"
+   VALUE "LegalCopyright", "Darabos Csaba"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x040E, 1200
+ END
+END

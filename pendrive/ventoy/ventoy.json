@@ -1,0 +1,42 @@
+{
+  "menu_alias": [
+    {
+      "image": "/linuxmint-22.3-xfce-64bit.iso",
+      "alias": "Linux Mint Xfce | Proba vagy telepites - regi vagy ismeretlen gep"
+    },
+    {
+      "image": "/linuxmint-22.3-mate-64bit.iso",
+      "alias": "Linux Mint MATE | Proba vagy telepites - hagyomanyos felulet"
+    },
+    {
+      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
+      "alias": "Linux Mint Cinnamon | Proba vagy telepites - erosebb gep"
+    },
+    {
+      "image": "/antiX-26.1_386-full.iso",
+      "alias": "antiX 32 bites | Nagyon regi gep (32 bites processzor vagy 32 bites UEFI) - proba vagy telepites"
+    },
+    {
+      "image": "/shredos-2025.11_32_x86-64_v0.43.1_20261010.iso",
+      "alias": "ShredOS | Kulon adattorlo (SSD gyari torles)"
+    }
+  ],
+  "injection": [
+    {
+      "image": "/linuxmint-22.3-xfce-64bit.iso",
+      "archive": "/ventoy/masodik_rajt_inject.tar.gz"
+    },
+    {
+      "image": "/linuxmint-22.3-mate-64bit.iso",
+      "archive": "/ventoy/masodik_rajt_inject.tar.gz"
+    },
+    {
+      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
+      "archive": "/ventoy/masodik_rajt_inject.tar.gz"
+    },
+    {
+      "image": "/antiX-26.1_386-full.iso",
+      "archive": "/ventoy/masodik_rajt_antix_inject.tar.gz"
+    }
+  ]
+}
