@@ -47,9 +47,17 @@ Szükséges: `gcc-mingw-w64-i686`, `python3`, `nodejs`, `curl`. A kiadásokat a 
 
 Lásd: [PRIVACY.md](PRIVACY.md). Röviden: a program semmilyen adatot nem küld sehová.
 
-## Kódaláírás
+## Letöltés
 
-Lásd: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+A kész fájlok a [Releases](https://github.com/Csab-AI/gepmento/releases) oldalon vannak (`FELMERES.exe`, `gepmento-pendrive.zip`, `SHA256SUMS.txt`). Minden kiadást a GitHub Actions fordít ebből a tárolóból.
+
+## Code signing policy / Kódaláírási szabályzat
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) – a SignPath Foundation nyílt forrású programjába való felvétel után. Addig a kiadások aláíratlanok.
+
+- Szerepkörök: szerző, átnéző és jóváhagyó – Darabos Csaba ([@Csab-AI](https://github.com/Csab-AI))
+- Adatvédelem: [PRIVACY.md](PRIVACY.md)
+- A teljes szabályzat: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
 
 ## Licenc
 
