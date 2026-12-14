@@ -15,22 +15,69 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Eszközök
-        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-i686 zip mtools mono-mcs mono-devel \
+            libmono-system-windows-forms4.0-cil libmono-system-management4.0-cil libmono-system-io-compression-filesystem4.0-cil
       - name: Függőségek (hivatalos forrásokból, ellenőrzőösszeggel)
         run: bash tools/fetch_deps.sh
-      - name: Ellenőrzések
+      - name: Ellenőrzések (a pendrive-író tesztjeivel)
         run: bash tests/check.sh
       - name: Kiadás összeállítása
         run: bash tools/build_release.sh
+      - name: Tesztlemezképek a Windows-próbához
+        run: bash tests/pendrive-iro/kepek.sh build/kepek >/dev/null
       - uses: actions/upload-artifact@v4
         with:
-          name: gepmento-pendrive
-          path: build/gepmento-pendrive.zip
+          name: gepmento-kiadas
+          path: |
+            build/gepmento-pendrive.zip
+            build/GepmentoPendrive.exe
+            build/pendrive-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tesztkepek
+          path: build/kepek/*.img
       - name: Kiadás (csak címkére)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             build/gepmento-pendrive.zip
+            build/GepmentoPendrive.exe
+            build/pendrive-manifest.json
             build/release/FELMERES.exe
             build/release/SHA256SUMS.txt
+            build/release-SHA256SUMS.txt
+
+  windows:
+    # a pendrive-író tesztjei a valódi .NET Framework 4.8-on, Roslyn-fordítóval
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tesztkepek
+          path: munka
+      - name: Fordítás és tesztek
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $csc = Join-Path $vs 'MSBuild\Current\Bin\Roslyn\csc.exe'
+          $src = 'src\pendrive-iro'
+          $ref = '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Management.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Runtime.Serialization.dll','/r:System.Core.dll'
+          # a teljes program lefordul-e a valódi .NET Framework ellen
+          Copy-Item "$src\pendrive-manifest.template.json" munka\pendrive-manifest.json
+          & $csc /nologo /target:winexe /out:munka\GepmentoPendrive.exe /win32manifest:"$src\app.manifest" /resource:munka\pendrive-manifest.json,pendrive-manifest.json @ref (Get-ChildItem "$src\*.cs").FullName
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # tesztek
+          & $csc /nologo /out:munka\Teszt.exe @ref "$src\Manifest.cs" "$src\Letolto.cs" "$src\Particio.cs" "$src\VentoyTelepito.cs" "$src\Folyamat.cs" "$src\Lemezek.cs" tests\pendrive-iro\Teszt.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -ItemType Directory -Force munka\srv | Out-Null
+          $srv = Start-Process python -ArgumentList 'tests\pendrive-iro\szerver.py','munka\srv','8765' -PassThru
+          Start-Sleep 2
+          & munka\Teszt.exe (Resolve-Path munka).Path 8765 "$src\pendrive-manifest.template.json"
+          $rc = $LASTEXITCODE
+          Stop-Process $srv
+          exit $rc

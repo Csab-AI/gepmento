@@ -30,4 +30,8 @@ if [ -f build/deps/seged/core.wasm ]; then
   echo "4) csomagolás és jogok (a kész csomagon)"
   bash src/telepito/csomagol.sh build/test-ventoy build/deps/nyelv/mint22
 fi
+if command -v mcs >/dev/null && command -v mono >/dev/null; then
+  echo "5) pendrive-író tesztek"
+  bash tests/pendrive-iro/futtat.sh "$(mktemp -d)" 8765 | tail -3
+fi
 echo "Minden ellenőrzés rendben."

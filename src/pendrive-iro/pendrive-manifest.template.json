@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "ventoyFolder": "ventoy-1.1.19",
+  "ventoy": {
+    "id": "ventoy", "group": "Ventoy", "title": "Ventoy 1.1.19", "file": "ventoy-1.1.19-windows.zip", "size": 0,
+    "sha256": "08c5b2ffabcb81da89eb24fc3607842cb58ada3ee67579f16682208aef685b00",
+    "urls": [
+      "https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-windows.zip",
+      "https://sourceforge.net/projects/ventoy/files/v1.1.19/ventoy-1.1.19-windows.zip/download"
+    ]
+  },
+  "gepmento": {
+    "id": "gepmento", "group": "Gépmentő", "title": "Gépmentő pendrive-fájlok", "file": "gepmento-pendrive.zip",
+    "size": @GM_SIZE@, "sha256": "@GM_SHA256@", "urls": [ "@GM_URL@" ]
+  },
+  "items": [
+    {
+      "id": "mint-xfce", "group": "Rendszerek", "default": true,
+      "title": "Linux Mint 22.3 Xfce – régi vagy ismeretlen gépre (64 bites)",
+      "file": "linuxmint-22.3-xfce-64bit.iso", "size": 3033710592,
+      "sha256": "45a835b5dddaf40e84d776549e0b19b3fbd49673b6cc6434ebddbfcd217df776",
+      "urls": [
+        "https://mirrors.edge.kernel.org/linuxmint/stable/22.3/linuxmint-22.3-xfce-64bit.iso",
+        "https://ftp.fau.de/mint/iso/stable/22.3/linuxmint-22.3-xfce-64bit.iso"
+      ]
+    },
+    {
+      "id": "mint-mate", "group": "Rendszerek", "default": true,
+      "title": "Linux Mint 22.3 MATE – hagyományos felület (64 bites)",
+      "file": "linuxmint-22.3-mate-64bit.iso", "size": 3134275584,
+      "sha256": "7609294da613b75eea89bb918292125e9f06418a368136fb190466e15bf8c373",
+      "urls": [
+        "https://mirrors.edge.kernel.org/linuxmint/stable/22.3/linuxmint-22.3-mate-64bit.iso",
+        "https://ftp.fau.de/mint/iso/stable/22.3/linuxmint-22.3-mate-64bit.iso"
+      ]
+    },
+    {
+      "id": "mint-cinnamon", "group": "Rendszerek", "default": true,
+      "title": "Linux Mint 22.3 Cinnamon – erősebb gépre (64 bites)",
+      "file": "linuxmint-22.3-cinnamon-64bit.iso", "size": 3091660800,
+      "sha256": "a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3f1a1b88097c459bd4",
+      "urls": [
+        "https://mirrors.edge.kernel.org/linuxmint/stable/22.3/linuxmint-22.3-cinnamon-64bit.iso",
+        "https://ftp.fau.de/mint/iso/stable/22.3/linuxmint-22.3-cinnamon-64bit.iso"
+      ]
+    },
+    {
+      "id": "antix-32", "group": "Rendszerek", "default": true,
+      "title": "antiX 26.1 – nagyon régi, 32 bites gépre",
+      "file": "antiX-26.1_386-full.iso", "size": 2260729856,
+      "sha256": "6ec6f6522c69b4411d32f61e853709cdaf94df709c264b2a4d7de9724ce57fbc",
+      "urls": [
+        "https://ftp.halifax.rwth-aachen.de/mxlinux/isos/ANTIX/Final/antiX-26.1/antiX-26.1_386-full.iso",
+        "https://sourceforge.net/projects/antix-linux/files/Final/antiX-26.1/antiX-26.1_386-full.iso/download"
+      ]
+    },
+    {
+      "id": "qwen3-0.6b", "group": "AI-modellek", "default": true,
+      "title": "Helyi AI-modell, kicsi (Qwen3 0.6B) – 2–4 GB memóriás gépekre",
+      "file": "AI/Qwen3-0.6B-Q8_0.gguf", "size": 639446688,
+      "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "urls": [ "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf" ]
+    },
+    {
+      "id": "qwen3-1.7b", "group": "AI-modellek", "default": true,
+      "title": "Helyi AI-modell, nagyobb (Qwen3 1.7B) – 4 GB-nál több memóriás gépekre",
+      "file": "AI/Qwen3-1.7B-Q4_K_M.gguf", "size": 1107409472,
+      "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "urls": [ "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf" ]
+    }
+  ]
+}

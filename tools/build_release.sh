@@ -16,5 +16,17 @@ cp "$GY/LICENSE" "$GY/THIRD_PARTY.md" "$GY/PRIVACY.md" "$KI/"
 cat >> "$KI/SHA256SUMS.txt" <<'EOF'
 6ec6f6522c69b4411d32f61e853709cdaf94df709c264b2a4d7de9724ce57fbc  antiX-26.1_386-full.iso
 EOF
-( cd "$KI" && zip -qr ../gepmento-pendrive.zip . )
-echo "Kész: $KI és build/gepmento-pendrive.zip"
+rm -f "$GY/build/gepmento-pendrive.zip"
+( cd "$KI" && zip -qrX ../gepmento-pendrive.zip . )
+
+# Pendrive-író: letöltési lista a most készült zip ellenőrzőösszegével, majd a program fordítása
+ZIP="$GY/build/gepmento-pendrive.zip"
+TAG="${GITHUB_REF_NAME:-}"
+case "$TAG" in v*) GMURL="https://github.com/Csab-AI/gepmento/releases/download/$TAG/gepmento-pendrive.zip" ;;
+                *) GMURL="https://github.com/Csab-AI/gepmento/releases/latest/download/gepmento-pendrive.zip" ;; esac
+sed -e "s/@GM_SIZE@/$(stat -c %s "$ZIP")/" -e "s/@GM_SHA256@/$(sha256sum "$ZIP" | cut -d' ' -f1)/" -e "s#@GM_URL@#$GMURL#" \
+  "$GY/src/pendrive-iro/pendrive-manifest.template.json" > "$GY/build/pendrive-manifest.json"
+python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$GY/build/pendrive-manifest.json"
+bash "$GY/src/pendrive-iro/build.sh" "$GY/build/pendrive-manifest.json" "$GY/build/GepmentoPendrive.exe"
+( cd "$GY/build" && sha256sum gepmento-pendrive.zip pendrive-manifest.json GepmentoPendrive.exe > release-SHA256SUMS.txt )
+echo "Kész: $KI, build/gepmento-pendrive.zip, build/GepmentoPendrive.exe"
