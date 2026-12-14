@@ -175,7 +175,7 @@ Lepes 'Összegzés'
 if ($hibak.Count -eq 0) {
   Ir 'KÉSZ. Minden fájl a pendrive-on van, és mindegyik ellenőrzőösszege rendben.' 'Green'
   Ir 'A pendrive-ot a tálcán a "Hardver biztonságos eltávolítása" ikonnal vedd ki.' 'Green'
-  Ir 'A következő lépés a pendrive-on lévő START.html (a régi gép indítása a pendrive-ról).' 'Green'
+  Ir 'Dugd a régi gépbe, és indítsd róla (indítómenü: általában F12, HP-n Esc majd F9).' 'Green'
   $kod = 0
 } else {
   Ir ('Nem sikerült: ' + ($hibak -join '; ')) 'Red'
