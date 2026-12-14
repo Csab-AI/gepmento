@@ -1,4 +1,4 @@
-# A letoltes.ps1 tesztje helyi tesztszerverrel (tests/pendrive-iro/szerver.py). Használat: teszt.ps1 <munkamappa> <port>
+﻿# A letoltes.ps1 tesztje helyi tesztszerverrel (tests/pendrive-iro/szerver.py). Használat: teszt.ps1 <munkamappa> <port>
 param([string]$M, [int]$Port)
 $ErrorActionPreference = 'Stop'
 $gy = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent

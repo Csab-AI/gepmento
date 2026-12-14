@@ -34,6 +34,10 @@ if command -v mcs >/dev/null && command -v mono >/dev/null; then
   echo "5) pendrive-író tesztek"
   bash tests/pendrive-iro/futtat.sh "$(mktemp -d)" 8765 | tail -3
 fi
+# PowerShell 5.1 a BOM nélküli UTF-8 szkriptet rossz kódlappal olvassa: minden .ps1 BOM-mal kezdődjön
+for f in $(git ls-files '*.ps1' 2>/dev/null || find . -name '*.ps1'); do
+  [ "$(head -c3 "$f" | od -An -tx1 | tr -d ' ')" = "efbbbf" ] || { echo "HIBA: hiányzik a BOM: $f"; exit 1; }
+done
 if command -v pwsh >/dev/null; then
   echo "6) letöltő (LETOLTES.cmd) tesztjei"
   W6="$(mktemp -d)"; mkdir -p "$W6/srv"
