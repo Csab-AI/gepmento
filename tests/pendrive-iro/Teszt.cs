@@ -152,6 +152,24 @@ static class Teszt
         al.Efi = new VtoyEfiEredmeny { Rendben = true }; al.Siker = false;
         Nyel(() => new Folyamat(b, new Jelzo(), al) { GyokerFelulirva = pd }.Futtat(CancellationToken.None), "sikertelen Ventoy-telepítésnél megáll");
 
+        // Store-csomag: a Ventoy és a Gépmentő zip a programmal együtt érkezik, nem tölti le őket
+        al.Efi = new VtoyEfiEredmeny { Rendben = true }; al.Siker = true; al.Hivasok.Clear();
+        var bem = Path.Combine(M, "beepitett"); Directory.CreateDirectory(bem);
+        File.Copy(vtZip, Path.Combine(bem, "vt.zip"), true); File.Copy(gmZip, Path.Combine(bem, "gm.zip"), true);
+        Directory.Delete(Path.Combine(M, "cache"), true);
+        var pd2 = Path.Combine(M, "pendrive2"); if (Directory.Exists(pd2)) Directory.Delete(pd2, true); Directory.CreateDirectory(pd2);
+        var b2 = new Beallitas { Lista = lista, Lemez = new UsbLemez { Szam = 4 }, Frissites = false, Valasztott = new List<Letoltendo> { lista.Elemek[0] }, Gyorsitotar = Path.Combine(M, "cache"), BeepitettMappa = bem };
+        var l0 = Szoveg(U + "lista");
+        new Folyamat(b2, new Jelzo(), al) { GyokerFelulirva = pd2 }.Futtat(CancellationToken.None);
+        var l1 = Szoveg(U + "lista").Substring(l0.Length - 1);
+        Ell(!l1.Contains("vt.zip") && !l1.Contains("gm.zip"), "beépített zipek: nincs letöltés");
+        Ell(al.Hivasok.SequenceEqual(new[] { "I4:True" }) && File.Exists(Path.Combine(pd2, "START.html")), "beépített zipekből telepít");
+        // sérült beépített zip: letölti helyette
+        var rz = File.ReadAllBytes(Path.Combine(bem, "gm.zip")); rz[10] ^= 1; File.WriteAllBytes(Path.Combine(bem, "gm.zip"), rz);
+        al.Hivasok.Clear(); l0 = Szoveg(U + "lista");
+        new Folyamat(b2, new Jelzo(), al) { GyokerFelulirva = pd2 }.Futtat(CancellationToken.None);
+        Ell(Szoveg(U + "lista").Substring(l0.Length - 1).Contains("gm.zip"), "sérült beépített zip helyett letölt");
+
         // gyanús zip-útvonal
         string rosszZip = Path.Combine(srv, "rossz.zip"); if (File.Exists(rosszZip)) File.Delete(rosszZip);
         using (var z = ZipFile.Open(rosszZip, ZipArchiveMode.Create)) using (var w = new StreamWriter(z.CreateEntry("../kiszokott.txt").Open())) w.Write("x");

@@ -33,6 +33,7 @@ jobs:
           path: |
             build/gepmento-pendrive.zip
             build/pendrive-manifest.json
+            build/ventoy-1.1.19-windows.zip
             build/release/FELMERES.exe
             build/release/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
@@ -62,7 +63,7 @@ jobs:
           $csc = Join-Path $vs 'MSBuild\Current\Bin\Roslyn\csc.exe'
           $src = 'src\pendrive-iro'
           $ref = '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Management.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Runtime.Serialization.dll','/r:System.Core.dll'
-          & $csc /nologo /optimize+ /target:winexe /out:ki\GepmentoPendrive.exe /win32manifest:"$src\app.manifest" /resource:ki\pendrive-manifest.json,pendrive-manifest.json @ref (Get-ChildItem "$src\*.cs").FullName
+          & $csc /nologo /optimize+ /target:winexe /out:ki\GepmentoPendrive.exe /win32manifest:"$src\app.manifest" /win32icon:"$src\gepmento.ico" /resource:ki\pendrive-manifest.json,pendrive-manifest.json @ref (Get-ChildItem "$src\*.cs").FullName
           if ($LASTEXITCODE -ne 0) { exit 1 }
           # a beágyazott manifest (rendszergazdai jog kérése) tényleg benne van-e
           $txt = [System.Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes('ki\GepmentoPendrive.exe'))
@@ -85,9 +86,26 @@ jobs:
           $rc2 = $LASTEXITCODE
           Stop-Process $srv2
           if ($rc2 -ne 0) { exit $rc2 }
+          # Microsoft Store-csomag (MSIX) és próbatelepítés tesztaláírással
+          $ver = if ($env:GITHUB_REF_NAME -match '^v(\d+)\.(\d+)(?:\.(\d+))?$') { "$($Matches[1]).$($Matches[2]).$([int]$Matches[3]).0" } else { "0.0.$($env:GITHUB_RUN_NUMBER).0" }
+          & "$src\msix\build_msix.ps1" -Exe ki\GepmentoPendrive.exe -VentoyZip ki\ventoy-1.1.19-windows.zip -GmZip ki\gepmento-pendrive.zip -Verzio $ver -Ki ki\Gepmento.msix
+          $id = Get-Content -Raw "$src\msix\identity.json" | ConvertFrom-Json
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $id.publisher -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.19={text}')
+          Export-Certificate -Cert $cert -FilePath munka\teszt.cer | Out-Null
+          Import-Certificate -FilePath munka\teszt.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Copy-Item ki\Gepmento.msix munka\teszt.msix
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint munka\teszt.msix
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Add-AppxPackage -Path munka\teszt.msix
+          $pk = Get-AppxPackage -Name $id.name
+          if (-not $pk) { Write-Error 'Az MSIX nem települt'; exit 1 }
+          foreach ($f in 'GepmentoPendrive.exe','csomag\gepmento-pendrive.zip','csomag\ventoy-1.1.19-windows.zip') { if (-not (Test-Path (Join-Path $pk.InstallLocation $f))) { Write-Error "Hiányzik a csomagból: $f"; exit 1 } }
+          Write-Host "MSIX rendben: $($pk.PackageFullName)"
+          Remove-AppxPackage $pk.PackageFullName
           # ellenőrzőösszegek
           Push-Location ki
-          $sorok = foreach ($f in 'gepmento-pendrive.zip','pendrive-manifest.json','GepmentoPendrive.exe') { (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() + '  ' + $f }
+          $sorok = foreach ($f in 'gepmento-pendrive.zip','pendrive-manifest.json','GepmentoPendrive.exe','Gepmento.msix') { (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() + '  ' + $f }
           [IO.File]::WriteAllText("$PWD\release-SHA256SUMS.txt", ($sorok -join "`n") + "`n")
           Pop-Location
       - uses: actions/upload-artifact@v4
@@ -97,6 +115,7 @@ jobs:
             ki/gepmento-pendrive.zip
             ki/pendrive-manifest.json
             ki/GepmentoPendrive.exe
+            ki/Gepmento.msix
             ki/release-SHA256SUMS.txt
       - name: Kiadás (csak címkére)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -105,6 +124,7 @@ jobs:
           files: |
             ki/gepmento-pendrive.zip
             ki/GepmentoPendrive.exe
+            ki/Gepmento.msix
             ki/pendrive-manifest.json
             ki/release/FELMERES.exe
             ki/release/SHA256SUMS.txt

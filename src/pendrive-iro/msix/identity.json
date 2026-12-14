@@ -1,0 +1,6 @@
+{
+  "_megjegyzes": "A Partner Center 'Product identity' oldaláról kell kitölteni (Package/Identity/Name, Publisher, PublisherDisplayName). Addig tesztértékek.",
+  "name": "CsabAI.Gepmento.Teszt",
+  "publisher": "CN=Gepmento-Teszt",
+  "publisherDisplayName": "Darabos Csaba"
+}

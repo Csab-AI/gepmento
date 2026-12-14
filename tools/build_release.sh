@@ -37,4 +37,8 @@ sed -e "s/@GM_SIZE@/$(stat -c %s "$ZIP")/" -e "s/@GM_SHA256@/$(sha256sum "$ZIP" 
 python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$GY/build/pendrive-manifest.json"
 bash "$GY/src/pendrive-iro/build.sh" "$GY/build/pendrive-manifest.json" "$GY/build/GepmentoPendrive.exe"
 ( cd "$GY/build" && sha256sum gepmento-pendrive.zip pendrive-manifest.json GepmentoPendrive.exe > release-SHA256SUMS.txt )
+# Ventoy a Store-csomagba (hivatalos kiadás, ellenőrzőösszeggel)
+VZ="$GY/build/ventoy-1.1.19-windows.zip"
+[ -f "$VZ" ] || curl -sSfL -o "$VZ" https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-windows.zip
+echo "08c5b2ffabcb81da89eb24fc3607842cb58ada3ee67579f16682208aef685b00  $VZ" | sha256sum -c --quiet
 echo "Kész: $KI, build/gepmento-pendrive.zip, build/GepmentoPendrive.exe"

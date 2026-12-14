@@ -165,7 +165,8 @@ namespace Gepmento
             var b = new Beallitas
             {
                 Lista = lista, Lemez = l, Frissites = frissites, Valasztott = Valasztott,
-                Gyorsitotar = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Gepmento", "gyorsitotar")
+                Gyorsitotar = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Gepmento", "gyorsitotar"),
+                BeepitettMappa = Program.BeepitettMappa()
             };
             stop = new CancellationTokenSource();
             SetFut(true);

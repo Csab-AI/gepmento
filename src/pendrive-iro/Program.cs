@@ -39,13 +39,21 @@ namespace Gepmento
             }
             Manifest beepitett = Manifest.Olvas(BeepitettLista());
             Manifest lista = beepitett; string forras = "a programba épített lista (v" + beepitett.Verzio + ")";
-            try
+            // Store-csomagban a Ventoy és a Gépmentő-fájlok a programmal együtt érkeznek; a listát a Store frissíti.
+            if (BeepitettMappa() == null) try
             {
                 var friss = Manifest.Olvas(Letolto.Szoveg(ListaUrl, 15000));
                 if (friss.Verzio >= beepitett.Verzio) { lista = friss; forras = "a legfrissebb kiadás listája (v" + friss.Verzio + ")"; }
             }
             catch (Exception) { /* nincs internet vagy nincs friss lista: a beépített marad */ }
             Application.Run(new Ablak(lista, forras));
+        }
+
+        // A programmal együtt telepített zipek mappája (Microsoft Store-csomag), ha van.
+        public static string BeepitettMappa()
+        {
+            string m = Path.Combine(Application.StartupPath, "csomag");
+            return Directory.Exists(m) ? m : null;
         }
 
         static string BeepitettLista()

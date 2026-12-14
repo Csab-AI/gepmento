@@ -8,7 +8,7 @@ A tároló csak saját forráskódot tartalmaz. Az alábbi összetevőket a ford
 | llama.cpp (a wllama része) | – | MIT, © The ggml authors | https://github.com/ggml-org/llama.cpp | a wllama fájljaiban |
 | Ubuntu 24.04 magyar nyelvi csomagok (language-pack-hu, language-pack-gnome-hu, hunspell-hu, hyphen-hu, libreoffice-l10n-hu) | lásd `tools/fetch_deps.sh` | GPL / LGPL / MPL (csomagonként a `/usr/share/doc/*/copyright` szerint) | http://archive.ubuntu.com/ubuntu | fordításkor |
 | nvme-cli | 2.8-1ubuntu0.1 | GPL-2.0 | http://archive.ubuntu.com/ubuntu | fordításkor |
-| Ventoy | a felhasználó telepíti | GPL-3.0 | https://www.ventoy.net/ | nem része a kiadásnak |
+| Ventoy 1.1.19 (Windows-kiadás) | a Microsoft Store-csomag és a pendrive-író a pendrive-ra telepíti | GPL-3.0 | https://www.ventoy.net/ | a Store-csomag változatlanul tartalmazza a hivatalos `ventoy-1.1.19-windows.zip`-et (SHA-256 `08c5b2ff…5b00`); a megfelelő forráskód: https://github.com/ventoy/Ventoy/releases/tag/v1.1.19 |
 | Linux Mint 22.3 | a felhasználó tölti le | GPL és egyéb szabad licencek | https://linuxmint.com/ | nem része a kiadásnak |
 | antiX 26.1 | a felhasználó tölti le | GPL és egyéb szabad licencek | https://antixlinux.com/ | nem része a kiadásnak |
 | Qwen3-0.6B / Qwen3-1.7B (GGUF) | a felhasználó tölti le | Apache-2.0, © Qwen Team | https://huggingface.co/Qwen/Qwen3-0.6B-GGUF, https://huggingface.co/unsloth/Qwen3-1.7B-GGUF | nem része a kiadásnak |

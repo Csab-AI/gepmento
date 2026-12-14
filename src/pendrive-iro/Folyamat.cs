@@ -16,6 +16,7 @@ namespace Gepmento
         public bool Frissites;                 // meglévő Ventoy-pendrive: frissítés, az adatok megmaradnak
         public List<Letoltendo> Valasztott = new List<Letoltendo>();
         public string Gyorsitotar;             // a Ventoy és a Gépmentő zip helye a gépen
+        public string BeepitettMappa;          // Store-csomag: a programmal együtt telepített zipek mappája (vagy null)
     }
 
     public interface IJelzo
@@ -66,8 +67,8 @@ namespace Gepmento
             j.Lepes("A Ventoy és a Gépmentő fájljainak letöltése");
             string ventoyZip = Path.Combine(b.Gyorsitotar, "ventoy.zip");
             string gmZip = Path.Combine(b.Gyorsitotar, "gepmento-pendrive.zip");
-            Letolt(b.Lista.Ventoy, ventoyZip, stop, n);
-            Letolt(b.Lista.Gepmento, gmZip, stop, n);
+            ventoyZip = Beszerez(b.Lista.Ventoy, ventoyZip, stop, n);
+            gmZip = Beszerez(b.Lista.Gepmento, gmZip, stop, n);
             string ventoyMappa = VentoyTelepito.Kicsomagol(ventoyZip, b.Lista.VentoyMappa, Path.Combine(b.Gyorsitotar, "ventoy"));
 
             // 2. Ventoy telepítése vagy frissítése
@@ -152,6 +153,20 @@ namespace Gepmento
         {
             var f = new FileInfo(e.HelyiUt(gy));
             return f.Exists && e.Meret > 0 && f.Length == e.Meret;
+        }
+
+        // A programmal együtt telepített példányt használja, ha van és ép (Store-csomag); különben letölti.
+        string Beszerez(Letoltendo e, string cel, CancellationToken stop, Action<string> n)
+        {
+            if (!string.IsNullOrEmpty(b.BeepitettMappa))
+            {
+                string helyi = Path.Combine(b.BeepitettMappa, e.Fajl);
+                if (File.Exists(helyi) && Hash(helyi, "Ellenőrzés: " + e.Fajl, stop) == e.Sha256.ToLowerInvariant())
+                { n(e.Fajl + ": a programmal együtt telepített példány, ellenőrizve."); return helyi; }
+                n(e.Fajl + ": a beépített példány hiányzik vagy eltér, letöltöm.");
+            }
+            Letolt(e, cel, stop, n);
+            return cel;
         }
 
         void Letolt(Letoltendo e, string cel, CancellationToken stop, Action<string> n)
