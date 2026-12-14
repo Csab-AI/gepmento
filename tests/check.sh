@@ -34,4 +34,11 @@ if command -v mcs >/dev/null && command -v mono >/dev/null; then
   echo "5) pendrive-író tesztek"
   bash tests/pendrive-iro/futtat.sh "$(mktemp -d)" 8765 | tail -3
 fi
+if command -v pwsh >/dev/null; then
+  echo "6) letöltő (LETOLTES.cmd) tesztjei"
+  W6="$(mktemp -d)"; mkdir -p "$W6/srv"
+  python3 tests/pendrive-iro/szerver.py "$W6/srv" 8771 & S6=$!; sleep 1
+  pwsh -NoProfile -File tests/letoltes/teszt.ps1 "$W6" 8771 | tail -1; R6=${PIPESTATUS[0]}; kill $S6 2>/dev/null || true
+  [ "$R6" = 0 ] || { echo "HIBA: letöltő-tesztek"; exit 1; }
+fi
 echo "Minden ellenőrzés rendben."

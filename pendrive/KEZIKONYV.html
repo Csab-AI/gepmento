@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gépmentő – kézikönyv a pendrive elkészítéséhez</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px;max-width:820px;background:#edf3ee;color:#15353c;font:17px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#12353e;color:#fff;border-radius:18px;padding:26px}
+header small{font-weight:bold;letter-spacing:1px;color:#c7f695}
+header h1{font-size:30px;line-height:1.16;margin:6px 0 10px}
+header p{margin:6px 0 0}
+article{background:#fff;border-radius:20px;padding:24px;margin:16px 0}
+h2{font-size:23px;margin:0 0 12px}
+h3{font-size:18px;color:#076653;margin:18px 0 8px}
+p{margin:0 0 12px}
+ol,ul{padding-left:24px;margin:0 0 12px}
+li{margin:7px 0}
+.szam{display:inline-block;width:34px;height:34px;border-radius:50%;background:#086452;color:#fff;text-align:center;line-height:34px;font-weight:bold;margin-right:8px}
+.doboz{padding:13px 15px;border-radius:12px;margin:14px 0}
+.mi{background:#e6f2ec;border-left:5px solid #086452}
+.figy{background:#fff0d6;border-left:5px solid #bc6d27}
+.tilos{background:#fde4e1;border-left:5px solid #b3352a}
+.doboz b:first-child{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:15.5px}
+th,td{border:1px solid #cddbd3;padding:8px 9px;text-align:left;vertical-align:top}
+th{background:#e3efea}
+code,kbd{font:15px Consolas,monospace;background:#eef3f0;border-radius:5px;padding:1px 5px}
+kbd{border:1px solid #b9c9c0}
+.attekintes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.attekintes div{background:#e6f2ec;border-radius:12px;padding:12px}
+.attekintes b{display:block;color:#076653}
+.kis{font-size:15px;color:#3d5a5f}
+a{color:#086452}
+footer.credit{margin:24px auto 16px;text-align:center;font:13px/1.7 system-ui,sans-serif;color:#506461}
+footer.credit a{color:#116358}
+@media(max-width:640px){.attekintes{grid-template-columns:1fr}}
+@media print{body{background:#fff;padding:0;max-width:none;font:12pt/1.4 Arial,sans-serif}article{padding:8px 0;margin:6px 0;break-inside:avoid-page}header{padding:12px 16px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<header>
+  <small>GÉPMENTŐ &nbsp;/&nbsp; KÉZIKÖNYV</small>
+  <h1>A Gépmentő pendrive elkészítése</h1>
+  <p>Ez a leírás lépésről lépésre végigvezet azon, hogyan lesz egy üres pendrive-ból Gépmentő pendrive, amellyel régi számítógépekre Linuxot telepíthetsz. Minden lépésnél leírjuk, <b>mit látsz a képernyőn, és mi történik éppen</b>.</p>
+</header>
+
+<article>
+  <h2>Röviden: három lépés</h2>
+  <div class="attekintes">
+    <div><b>1. Ventoy</b>A pendrive-ot indíthatóvá teszi. Egy ablak, egy gomb. Kb. 2 perc.</div>
+    <div><b>2. Gépmentő-csomag</b>Egy zip-fájl kicsomagolása a pendrive-ra. Kb. 1 perc.</div>
+    <div><b>3. LETOLTES.cmd</b>Letölti a rendszereket a pendrive-ra. 30 perc – 2 óra, magától fut.</div>
+  </div>
+  <h3>Mi kell hozzá?</h3>
+  <ul>
+    <li>Egy Windows 10 vagy 11 rendszerű számítógép internettel.</li>
+    <li>Egy <b>legalább 32 GB-os pendrive</b>. A teljes készlet kb. 13,3 GB, a többi hely tartalék.</li>
+    <li>Idő: a saját munkád kb. 5 perc, a letöltés az internet sebességétől függően fél óra és két óra között van. Közben nyugodtan dolgozhatsz mást.</li>
+  </ul>
+  <div class="doboz tilos"><b>Fontos: a pendrive-on minden törlődik.</b>Az 1. lépés teljesen letörli a pendrive-ot. Ha van rajta valami, ami kell, előbb másold le.</div>
+  <h3>Miért ilyen a felépítés?</h3>
+  <p>A pendrive indíthatóvá tételét a <b>Ventoy</b> végzi, egy ingyenes, széles körben használt program. A mi részünk csak egyszerű fájlokból áll: egy menüből, egy telepítőből és egy letöltő szkriptből, amelyet bárki megnyithat Jegyzettömbben, és elolvashatja, mit csinál. Minden rendszert és modellt a hivatalos forrásból töltünk le, és ellenőrzőösszeggel ellenőrizzük, hogy pontosan az a fájl került-e a pendrive-ra, amelyiknek kell.</p>
+</article>
+
+<article>
+  <h2><span class="szam">1</span>A Ventoy telepítése a pendrive-ra</h2>
+  <ol>
+    <li>Nyisd meg a Ventoy hivatalos letöltési oldalát: <a href="https://www.ventoy.net/en/download.html">ventoy.net/en/download.html</a>, és töltsd le a Windowsos változatot (<code>ventoy-…-windows.zip</code>). A GitHubon is megtalálod: <a href="https://github.com/ventoy/Ventoy/releases">github.com/ventoy/Ventoy/releases</a>.</li>
+    <li>A letöltött zipen: jobb gomb → <b>Összes kibontása</b> → <b>Kibontás</b>. Nyílik egy mappa.</li>
+    <li>Dugd be a pendrive-ot. A mappában indítsd el a <b>Ventoy2Disk.exe</b>-t. A Windows megkérdezi, engedélyezed-e, hogy módosításokat hajtson végre: <b>Igen</b>.</li>
+    <li>A <b>Device</b> (Eszköz) sorban válaszd ki a pendrive-ot. Nézd meg a méretét: <b>pontosan a pendrive legyen kiválasztva</b>, ne egy külső merevlemez.</li>
+    <li>Az <b>Option</b> menüben a <b>Secure Boot Support</b> legyen bepipálva (alapból be van). A partíciós típus maradjon <b>MBR</b>, ez a régi gépeken is működik.</li>
+    <li>Kattints az <b>Install</b> gombra. Kétszer rákérdez, hogy biztosan törölheti-e a pendrive-ot: mindkétszer <b>Yes</b> / <b>Igen</b>.</li>
+    <li>Pár másodperc múlva megjelenik: <i>„Congratulations! Ventoy has been successfully installed to the device.”</i> Ez azt jelenti, hogy kész. Zárd be a Ventoy ablakát.</li>
+  </ol>
+  <div class="doboz mi"><b>Mi történik ilyenkor?</b>A Ventoy letörli a pendrive-ot, és két részre osztja. Az egyik egy kicsi, rejtett rész, ami a régi gép indításához kell. A másik a nagy, <b>„Ventoy”</b> nevű rész, amit a Windows meghajtóként mutat (például <code>E:</code>). Erre kerül minden más. Ha a Windows felajánlja a pendrive formázását, válaszd a <b>Mégse</b> gombot.</div>
+  <div class="doboz figy"><b>Ha a Ventoy-ablak nem találja a pendrive-ot:</b>húzd ki, dugd vissza, majd a Ventoy ablakában kattints a frissítés gombra (két nyíl a Device sor mellett).</div>
+</article>
+
+<article>
+  <h2><span class="szam">2</span>A Gépmentő-csomag a pendrive-ra</h2>
+  <ol>
+    <li>Töltsd le a <b>gepmento-pendrive.zip</b> fájlt innen: <a href="https://github.com/Csab-AI/gepmento/releases/latest">github.com/Csab-AI/gepmento/releases/latest</a> (az oldal alján, az <i>Assets</i> részben).</li>
+    <li>A zipen: jobb gomb → <b>Összes kibontása</b>.</li>
+    <li>A megjelenő ablakban a <b>Tallózás</b> gombbal válaszd ki a <b>Ventoy</b> nevű meghajtót (például <code>E:</code>).</li>
+    <li><b>Figyeld meg az útvonalat a mezőben!</b> A Windows a végére odaírja a zip nevét (<code>E:\gepmento-pendrive</code>). <b>Töröld ki a végéről</b>, hogy csak ez maradjon: <code>E:\</code>. Utána <b>Kibontás</b>.</li>
+  </ol>
+  <div class="doboz mi"><b>Mi történik ilyenkor?</b>Kb. 20 MB fájl kerül a pendrive-ra: a régi gép menüje (<code>ventoy</code> mappa), a telepítő, a magyar nyelvi csomagok (<code>Nyelv</code>), a gépfelmérő (<code>FELMERES.exe</code>), az útmutatók és a letöltő. Utána a pendrive-on közvetlenül, nem egy mappán belül, ilyeneket kell látnod: <code>ventoy</code>, <code>Nyelv</code>, <code>START.html</code>, <code>KEZIKONYV.html</code>, <code>LETOLTES.cmd</code>, <code>letoltes.ps1</code>, <code>letoltesek.json</code>, <code>FELMERES.exe</code>.</div>
+  <div class="doboz figy"><b>Ha mégis egy mappába került:</b>nyisd meg a mappát, jelölj ki benne mindent (<kbd>Ctrl</kbd>+<kbd>A</kbd>), vágd ki (<kbd>Ctrl</kbd>+<kbd>X</kbd>), lépj vissza a pendrive gyökerébe, és illeszd be (<kbd>Ctrl</kbd>+<kbd>V</kbd>). Az üres mappát töröld. A letöltő egyébként ezt is észreveszi és szól.</div>
+</article>
+
+<article>
+  <h2><span class="szam">3</span>A rendszerek letöltése: LETOLTES.cmd</h2>
+  <ol>
+    <li>Nyisd meg a pendrive-ot, és kattints duplán a <b>LETOLTES.cmd</b>-re.</li>
+    <li>Ha a Windows megkérdezi, hogy futtatod-e (<i>„Megnyitott fájl – biztonsági figyelmeztetés”</i>): <b>Futtatás</b>. Ha kék ablak jön (<i>„A Windows megvédte a számítógépet”</i>): <b>További információ</b> → <b>Futtatás mindenképp</b>. Ezt azért kérdezi, mert a fájl az internetről jött.</li>
+    <li>Megnyílik egy fekete ablak. Innentől a letöltő négy lépésben dolgozik, és mindig kiírja, hol tart.</li>
+  </ol>
+
+  <h3>Mit látsz a fekete ablakban, és mi történik?</h3>
+  <table>
+    <tr><th style="width:32%">Felirat</th><th>Mi történik</th><th style="width:24%">Teendőd</th></tr>
+    <tr><td><b>1. lépés: a pendrive ellenőrzése</b></td><td>Megnézi, hogy a pendrive-on van-e Ventoy, és hogy a Gépmentő fájljai a gyökérben vannak-e.</td><td>Semmi. Ha hibát ír, olvasd el, mit kér.</td></tr>
+    <tr><td><b>2. lépés: mi kerüljön a pendrive-ra?</b></td><td>Kiírja a listát: négy rendszer (három Linux Mint és az antiX) és két AI-modell, a méretükkel. Ami már rajta van, mellé írja: <i>(már rajta van)</i>.</td><td><b>Nyomj Entert</b>, ha mindent kérsz (ez ajánlott). Ha valamit kihagynál, írd be a számát, pl. <code>4</code> vagy <code>5,6</code>, majd Enter.</td></tr>
+    <tr><td><b>3. lépés: van-e elég hely?</b></td><td>Összeadja, mennyit kell még letölteni, és összeveti a szabad hellyel.</td><td>Semmi. Ha kevés a hely, indítsd újra, és hagyj ki valamit.</td></tr>
+    <tr><td><b>4. lépés: letöltés és ellenőrzés</b></td><td>Egymás után tölti a fájlokat, pl. <i>[2/6] Linux Mint 22.3 MATE</i>. Felül egy sáv mutatja a letöltött mennyiséget, a sebességet és a hátralévő időt.</td><td>Várj. A gépet használhatod közben, de a pendrive-ot ne húzd ki.</td></tr>
+    <tr><td>„Letöltés innen: …”</td><td>Melyik hivatalos letöltési helyről tölt éppen.</td><td>–</td></tr>
+    <tr><td>„Ellenőrzés (visszaolvasás)”</td><td>A letöltött fájlt visszaolvassa a pendrive-ról, és kiszámolja az ellenőrzőösszegét. Így derül ki, hogy hibátlanul került-e rá. Fájlonként 1–5 perc.</td><td>Várj.</td></tr>
+    <tr><td style="color:#1d7a3c">„RENDBEN: letöltve és ellenőrizve.”</td><td>A fájl hibátlan, a helyén van.</td><td>–</td></tr>
+    <tr><td style="color:#1d7a3c">„Már a pendrive-on van, ellenőrzöm … RENDBEN: ép”</td><td>Ezt a fájlt egy korábbi futás már letöltötte, nem tölti le újra.</td><td>–</td></tr>
+    <tr><td style="color:#9a6a00">„A letöltött fájl hibás … újra letöltöm.”</td><td>Hibás adat jött (ritka). A letöltő eldobja, és újra letölti, szükség esetén másik helyről.</td><td>Semmi, magától kezeli.</td></tr>
+    <tr><td style="color:#9a6a00">„Megszakadt a kapcsolat … folytatom.”</td><td>Akadozik az internet. Onnan folytatja, ahol abbahagyta.</td><td>Semmi.</td></tr>
+    <tr><td style="color:#9a6a00">„Ezzel a letöltési hellyel nem ment …”</td><td>Az egyik letöltési hely nem válaszol. Átvált a következőre.</td><td>Semmi.</td></tr>
+    <tr><td style="color:#1d7a3c"><b>„KÉSZ. Minden fájl a pendrive-on van …”</b></td><td>Minden letöltve és ellenőrizve.</td><td>Zárd be az ablakot (bármelyik billentyű).</td></tr>
+    <tr><td style="color:#b3352a"><b>„Nem sikerült: …”</b></td><td>Valamelyik fájlt egyik helyről sem sikerült letölteni (általában az internet miatt).</td><td>Indítsd újra a LETOLTES.cmd-t. Ami kész, azt nem tölti le újra.</td></tr>
+  </table>
+  <div class="doboz mi"><b>Megszakadt, kikapcsolt a gép, kihúztad a pendrive-ot?</b>Semmi gond. Indítsd újra a LETOLTES.cmd-t: a félig letöltött fájlt onnan folytatja, ahol abbahagyta (ezeket ideiglenesen <code>.part</code> végű fájlként látod a pendrive-on), a kész fájlokat pedig csak ellenőrzi.</div>
+  <p class="kis">Minden futás végén a pendrive-ra kerül egy <code>GEPMENTO_LETOLTES.txt</code> napló, benne minden kiírt sorral. Ha segítséget kérsz, ezt küldd el.</p>
+</article>
+
+<article>
+  <h2><span class="szam">4</span>Kész a pendrive. Mi következik?</h2>
+  <ol>
+    <li>A pendrive-ot a tálcán a <b>Hardver biztonságos eltávolítása</b> ikonnal vedd ki, ne csak húzd ki.</li>
+    <li>A felújítandó régi gépen először érdemes a pendrive-on lévő <b>FELMERES.exe</b>-t futtatni (Windows XP-től működik). Megmondja, melyik rendszert ajánlja ahhoz a géphez.</li>
+    <li>A továbbiakat, vagyis a régi gép indítását a pendrive-ról és a telepítést, a pendrive-on lévő <b>START.html</b> írja le lépésről lépésre.</li>
+  </ol>
+</article>
+
+<article>
+  <h2>Hibaelhárítás</h2>
+  <table>
+    <tr><th style="width:38%">Mit látsz?</th><th>Mit tegyél?</th></tr>
+    <tr><td>„HIBA: ez nem a Gépmentő pendrive gyökere”</td><td>A 2. lépés kimaradt, vagy a LETOLTES.cmd-t nem a pendrive-ról indítottad. Csomagold ki a zipet a pendrive gyökerébe, és onnan indítsd.</td></tr>
+    <tr><td>„HIBA: a fájlok nem a pendrive gyökerében vannak”</td><td>A zip egy mappába került. Lásd a 2. lépés sárga dobozát.</td></tr>
+    <tr><td>„A meghajtó neve … nem Ventoy”</td><td>Valószínűleg kimaradt az 1. lépés (Ventoy). Írj <code>n</code>-t, telepítsd a Ventoyt, és kezdd újra a 2. lépéstől.</td></tr>
+    <tr><td>„HIBA: nincs elég hely”</td><td>Legalább 32 GB-os pendrive kell, vagy hagyj ki valamit a 2. lépésben (például a három Mint-változatból elég egy).</td></tr>
+    <tr><td>Az ablak megnyílik, és azonnal bezárul, vagy a víruskereső jelez</td><td>Néhány víruskereső óvatos az internetről letöltött szkriptekkel. A <code>letoltes.ps1</code>-et Jegyzettömbben megnyithatod, és megnézheted, mit csinál. Ha a víruskereső blokkolja, engedélyezd, vagy töltsd le a fájlokat kézzel (következő sor).</td></tr>
+    <tr><td>Inkább kézzel töltenéd le a fájlokat</td><td>A <code>letoltesek.json</code>-t Jegyzettömbben megnyitva minden fájlnál látod a nevét (<code>file</code>), a letöltési címét (<code>urls</code>) és az ellenőrzőösszegét (<code>sha256</code>). Töltsd le, és másold a pendrive gyökerébe azon a néven. Az AI-modellek az <code>AI</code> mappába kerülnek. Utána futtasd a LETOLTES.cmd-t, az ellenőrzi őket.</td></tr>
+    <tr><td>A régi gépen a pendrive-ról indulva ezt látod: <i>„Verification failed: (0x1A) Security Violation”</i></td><td>A gépen be van kapcsolva a Secure Boot. Nyomj <b>OK</b>-t → <b>Enroll key from disk</b> → <b>VTOYEFI</b> → <code>ENROLL_THIS_KEY_IN_MOKMANAGER.cer</code> → <b>Continue</b> → <b>Yes</b> → <b>Reboot</b>. Ezt gépenként csak egyszer kell. Vagy kapcsold ki a Secure Bootot a gép BIOS-beállításaiban.</td></tr>
+    <tr><td>A régi gépen <code>grub&gt;</code> felirat jön, menü nélkül</td><td>A pendrive indító része sérült. Windowson indítsd el újra a Ventoy2Disk.exe-t, és nyomd meg az <b>Update</b> gombot (az adatok megmaradnak).</td></tr>
+  </table>
+</article>
+
+<footer class="credit">Gépmentő – szabad szoftver (GPL-3.0) · <a href="https://github.com/Csab-AI/gepmento">github.com/Csab-AI/gepmento</a><br>Darabos Csaba · <a href="https://www.linkedin.com/in/darabos-csaba">LinkedIn</a></footer>
+</body>
+</html>

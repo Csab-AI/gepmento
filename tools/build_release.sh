@@ -12,6 +12,14 @@ cp "$GY/pendrive/ventoy/"ventoy.json "$GY/pendrive/ventoy/"ventoy_grub.cfg "$KI/
 cp -r "$GY/build/deps/nyelv/mint22" "$KI/Nyelv/"
 # a pendrive/kiegeszites a saját gépes ISO-másoláshoz kell, a kiadásba nem kerül
 cp "$GY/LICENSE" "$GY/THIRD_PARTY.md" "$GY/PRIVACY.md" "$KI/"
+# letöltő a pendrive-ra (LETOLTES.cmd) és a letöltési lista (a pendrive-író listájának elemei)
+cp "$GY/src/letoltes/LETOLTES.cmd" "$GY/src/letoltes/letoltes.ps1" "$KI/"
+python3 - "$GY/src/pendrive-iro/pendrive-manifest.template.json" "$KI/letoltesek.json" <<'PY'
+import json,sys
+t=open(sys.argv[1],encoding='utf-8').read().replace('@GM_SIZE@','0').replace('@GM_SHA256@','').replace('@GM_URL@','')
+d=json.loads(t)
+json.dump({'version':d['version'],'items':d['items']},open(sys.argv[2],'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+PY
 ( cd "$KI" && find . -type f ! -name SHA256SUMS.txt | sed 's#^\./##' | sort | xargs sha256sum > SHA256SUMS.txt )
 cat >> "$KI/SHA256SUMS.txt" <<'EOF'
 6ec6f6522c69b4411d32f61e853709cdaf94df709c264b2a4d7de9724ce57fbc  antiX-26.1_386-full.iso

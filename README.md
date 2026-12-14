@@ -26,12 +26,13 @@
 
 ## Hogyan készül a pendrive?
 
-Jelenleg kézzel (a pendrive-készítő program fejlesztés alatt):
+Három lépés, részletes, képernyőről képernyőre leírással: **[KEZIKONYV.html](pendrive/KEZIKONYV.html)** (a pendrive-ra is felkerül).
 
-1. Telepítsd a [Ventoy](https://www.ventoy.net/)-t egy legalább 32 GB-os pendrive-ra.
-2. Másold rá a [kiadás](../../releases) tartalmát (`pendrive/` mappa, `ventoy/` mappa a két csomaggal, `FELMERES.exe`).
-3. Töltsd le a hivatalos oldalukról, és másold a pendrive gyökerébe: Linux Mint 22.3 (Xfce/MATE/Cinnamon) ISO, antiX 26.1 386-full ISO. Az ellenőrzőösszegeket a `SHA256SUMS.txt` tartalmazza.
-4. A helyi AI-hoz: a Qwen3 modellfájlokat (`Qwen3-0.6B-Q8_0.gguf`, `Qwen3-1.7B-Q4_K_M.gguf`) tedd a pendrive `AI` mappájába. Nélkülük a segéd a kész válaszokkal működik.
+1. **Ventoy** a [hivatalos oldalról](https://www.ventoy.net/en/download.html) egy legalább 32 GB-os pendrive-ra (Ventoy2Disk → Install).
+2. A **`gepmento-pendrive.zip`** ([legfrissebb kiadás](https://github.com/Csab-AI/gepmento/releases/latest)) kicsomagolása a pendrive **gyökerébe**.
+3. Dupla kattintás a pendrive-on a **`LETOLTES.cmd`**-re: letölti a Linux Mint 22.3 (Xfce/MATE/Cinnamon) és az antiX 26.1 rendszerképet, valamint a két helyi AI-modellt a hivatalos forrásokból, megszakítás után folytatja, és mindent SHA-256-tal ellenőriz. A munkát a `letoltes.ps1` végzi – szöveges fájl, bárki elolvashatja; a letöltési lista a `letoltesek.json`.
+
+Haladóknak: a kiadásban van egy egylépéses Windows-program is (`GepmentoPendrive.exe`), amely a fentieket egyben elvégzi. Aláíratlan, ezért a víruskeresők gyanúsnak jelölhetik; a fenti háromlépéses út ezt nem igényli.
 
 ## Fordítás
 
@@ -49,7 +50,7 @@ Lásd: [PRIVACY.md](PRIVACY.md). Röviden: a program semmilyen adatot nem küld 
 
 ## Letöltés
 
-A kész fájlok a [Releases](https://github.com/Csab-AI/gepmento/releases) oldalon vannak (`FELMERES.exe`, `gepmento-pendrive.zip`, `SHA256SUMS.txt`). Minden kiadást a GitHub Actions fordít ebből a tárolóból.
+A kész fájlok a [Releases](https://github.com/Csab-AI/gepmento/releases) oldalon vannak (`gepmento-pendrive.zip`, `FELMERES.exe`, `SHA256SUMS.txt`, haladóknak `GepmentoPendrive.exe`). Minden kiadást a GitHub Actions fordít ebből a tárolóból.
 
 ## Code signing policy / Kódaláírási szabályzat
 
@@ -71,4 +72,4 @@ Darabos Csaba – [LinkedIn](https://www.linkedin.com/in/darabos-csaba)
 
 ## English summary
 
-**Gépmentő** ("machine rescuer") refurbishes old laptops and desktops from a single USB stick: a Windows assessment tool (`FELMERES.exe`, runs on Windows XP SP2 and later), a Ventoy menu with Linux Mint (64-bit) and antiX (32-bit), and an installer that securely wipes the whole disk (vendor secure erase where available, full zero overwrite, sampled read-back verification), installs the system in Hungarian (offline language packs) and leaves it in OEM mode so the new owner creates their own account at first boot. The installed machine gets a local, offline help assistant with curated answers and an optional small local LLM. No data is sent anywhere. **The install erases everything on the selected disk.** The user interface is Hungarian. Licensed under GPL-3.0.
+**Gépmentő** ("machine rescuer") refurbishes old laptops and desktops from a single USB stick: a Windows assessment tool (`FELMERES.exe`, runs on Windows XP SP2 and later), a Ventoy menu with Linux Mint (64-bit) and antiX (32-bit), and an installer that securely wipes the whole disk (vendor secure erase where available, full zero overwrite, sampled read-back verification), installs the system in Hungarian (offline language packs) and leaves it in OEM mode so the new owner creates their own account at first boot. The installed machine gets a local, offline help assistant with curated answers and an optional small local LLM. No data is sent anywhere. To build the stick: install Ventoy, unzip `gepmento-pendrive.zip` to the stick's root and run `LETOLTES.cmd`, which downloads and SHA-256-verifies the ISOs and models (see `pendrive/KEZIKONYV.html`). **The install erases everything on the selected disk.** The user interface is Hungarian. Licensed under GPL-3.0.

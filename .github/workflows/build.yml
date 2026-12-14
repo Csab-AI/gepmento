@@ -77,6 +77,14 @@ jobs:
           $rc = $LASTEXITCODE
           Stop-Process $srv
           if ($rc -ne 0) { exit $rc }
+          # a letöltő (LETOLTES.cmd) tesztje a Windows beépített PowerShell 5.1-ével
+          New-Item -ItemType Directory -Force munka\lt\srv | Out-Null
+          $srv2 = Start-Process python -ArgumentList 'tests\pendrive-iro\szerver.py','munka\lt\srv','8766' -PassThru
+          Start-Sleep 2
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\letoltes\teszt.ps1 (Resolve-Path munka\lt).Path 8766
+          $rc2 = $LASTEXITCODE
+          Stop-Process $srv2
+          if ($rc2 -ne 0) { exit $rc2 }
           # ellenőrzőösszegek
           Push-Location ki
           $sorok = foreach ($f in 'gepmento-pendrive.zip','pendrive-manifest.json','GepmentoPendrive.exe') { (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() + '  ' + $f }
