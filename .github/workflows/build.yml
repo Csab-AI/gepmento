@@ -29,29 +29,20 @@ jobs:
         run: bash tests/pendrive-iro/kepek.sh build/kepek >/dev/null
       - uses: actions/upload-artifact@v4
         with:
-          name: gepmento-kiadas
+          name: linux-kimenet
           path: |
             build/gepmento-pendrive.zip
-            build/GepmentoPendrive.exe
             build/pendrive-manifest.json
+            build/release/FELMERES.exe
+            build/release/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: tesztkepek
           path: build/kepek/*.img
-      - name: Kiadás (csak címkére)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            build/gepmento-pendrive.zip
-            build/GepmentoPendrive.exe
-            build/pendrive-manifest.json
-            build/release/FELMERES.exe
-            build/release/SHA256SUMS.txt
-            build/release-SHA256SUMS.txt
 
   windows:
-    # a pendrive-író tesztjei a valódi .NET Framework 4.8-on, Roslyn-fordítóval
+    # A kiadott GepmentoPendrive.exe itt készül: a Microsoft fordítója rendesen beágyazza
+    # a „rendszergazdaként fusson” jelölést (a mono fordító ezt kihagyja).
     needs: build
     runs-on: windows-latest
     steps:
@@ -60,17 +51,22 @@ jobs:
         with:
           name: tesztkepek
           path: munka
-      - name: Fordítás és tesztek
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-kimenet
+          path: ki
+      - name: Fordítás, ellenőrzés és tesztek
         shell: pwsh
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
           $csc = Join-Path $vs 'MSBuild\Current\Bin\Roslyn\csc.exe'
           $src = 'src\pendrive-iro'
           $ref = '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Management.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Runtime.Serialization.dll','/r:System.Core.dll'
-          # a teljes program lefordul-e a valódi .NET Framework ellen
-          Copy-Item "$src\pendrive-manifest.template.json" munka\pendrive-manifest.json
-          & $csc /nologo /target:winexe /out:munka\GepmentoPendrive.exe /win32manifest:"$src\app.manifest" /resource:munka\pendrive-manifest.json,pendrive-manifest.json @ref (Get-ChildItem "$src\*.cs").FullName
+          & $csc /nologo /optimize+ /target:winexe /out:ki\GepmentoPendrive.exe /win32manifest:"$src\app.manifest" /resource:ki\pendrive-manifest.json,pendrive-manifest.json @ref (Get-ChildItem "$src\*.cs").FullName
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          # a beágyazott manifest (rendszergazdai jog kérése) tényleg benne van-e
+          $txt = [System.Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes('ki\GepmentoPendrive.exe'))
+          if ($txt -notmatch 'requireAdministrator') { Write-Error 'Hiányzik a beágyazott manifest'; exit 1 }
           # tesztek
           & $csc /nologo /out:munka\Teszt.exe @ref "$src\Manifest.cs" "$src\Letolto.cs" "$src\Particio.cs" "$src\VentoyTelepito.cs" "$src\Folyamat.cs" "$src\Lemezek.cs" tests\pendrive-iro\Teszt.cs
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -80,4 +76,28 @@ jobs:
           & munka\Teszt.exe (Resolve-Path munka).Path 8765 "$src\pendrive-manifest.template.json"
           $rc = $LASTEXITCODE
           Stop-Process $srv
-          exit $rc
+          if ($rc -ne 0) { exit $rc }
+          # ellenőrzőösszegek
+          Push-Location ki
+          $sorok = foreach ($f in 'gepmento-pendrive.zip','pendrive-manifest.json','GepmentoPendrive.exe') { (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() + '  ' + $f }
+          [IO.File]::WriteAllText("$PWD\release-SHA256SUMS.txt", ($sorok -join "`n") + "`n")
+          Pop-Location
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gepmento-kiadas
+          path: |
+            ki/gepmento-pendrive.zip
+            ki/pendrive-manifest.json
+            ki/GepmentoPendrive.exe
+            ki/release-SHA256SUMS.txt
+      - name: Kiadás (csak címkére)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ki/gepmento-pendrive.zip
+            ki/GepmentoPendrive.exe
+            ki/pendrive-manifest.json
+            ki/release/FELMERES.exe
+            ki/release/SHA256SUMS.txt
+            ki/release-SHA256SUMS.txt

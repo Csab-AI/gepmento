@@ -1,5 +1,6 @@
 // Gépmentő pendrive-író – belépési pont.
 using System;
+using System.Linq;
 using System.IO;
 using System.Reflection;
 using System.Security.Principal;
@@ -18,7 +19,21 @@ namespace Gepmento
             Application.SetCompatibleTextRenderingDefault(false);
             if (!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))
             {
-                MessageBox.Show("A pendrive-író rendszergazdai jogot igényel (a Ventoy telepítéséhez). Indítsd újra jobb gombbal: „Futtatás rendszergazdaként”.",
+                // Saját magát indítja újra emelt joggal (UAC-ablak). Ha már így indult, és mégsem kapott jogot,
+                // akkor egy biztonsági program (pl. Norton vizsgálat közben) korlátozott módban futtatja.
+                bool marProbalta = Environment.GetCommandLineArgs().Contains("--emelt");
+                if (!marProbalta)
+                {
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath, "--emelt") { UseShellExecute = true, Verb = "runas" });
+                        return;
+                    }
+                    catch (System.ComponentModel.Win32Exception) { /* a felhasználó a UAC-ablakban a Nem-et választotta */ }
+                }
+                MessageBox.Show(marProbalta
+                    ? "A program rendszergazdai jogot kért, de nem kapta meg. Ezt általában egy víruskereső okozza, amely vizsgálat közben korlátozott módban futtatja az ismeretlen programokat (pl. Norton). Várd meg, amíg a vizsgálat befejeződik, vagy vedd fel a GepmentoPendrive.exe-t a víruskereső kivételei közé, majd indítsd újra."
+                    : "A pendrive-író rendszergazdai jogot igényel (a Ventoy telepítéséhez). A megjelenő Windows-ablakban válaszd az Igen-t.",
                     "Gépmentő", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
