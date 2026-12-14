@@ -1,6 +1,6 @@
 {
-  "_megjegyzes": "A Partner Center 'Product identity' oldaláról kell kitölteni (Package/Identity/Name, Publisher, PublisherDisplayName). Addig tesztértékek.",
-  "name": "CsabAI.Gepmento.Teszt",
-  "publisher": "CN=Gepmento-Teszt",
+  "_megjegyzes": "A Partner Center 'Product identity' oldaláról (Store ID: 9NZKXPXVWVSQ). A DisplayName az AppxManifestben egyezik a lefoglalt névvel: Gépmentő – pendrive-író.",
+  "name": "DarabosCsaba.Gpmentpendrive-r",
+  "publisher": "CN=9EDC3F29-0A90-4EB6-B756-6B2B9576E3BD",
   "publisherDisplayName": "Darabos Csaba"
 }
