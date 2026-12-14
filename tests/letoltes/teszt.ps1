@@ -84,7 +84,7 @@ if ($env:OS -eq 'Windows_NT') {
     Ell ($p.ExitCode -eq 0 -and (Test-Path 'V:\AI\b.gguf')) 'gyökérből indítva: letölt'
     $p = Start-Process -FilePath (Get-Process -Id $PID).Path -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',$ps,'-Gyoker','V:\almappa','-Lista',$l,'-Mind','-HttpTeszt') -Wait -PassThru -NoNewWindow -RedirectStandardOutput (Join-Path $M 'ki5.txt')
     Ell ($p.ExitCode -eq 2) 'mappából indítva: hibát jelez'
-    Ell ((Get-Content -Raw (Join-Path $M 'ki5.txt')) -match 'nem a pendrive gyökerében') 'érthető hibaüzenet'
+    Ell ((Get-Content -Raw -Encoding UTF8 'V:\almappa\GEPMENTO_LETOLTES.txt') -match 'nem a pendrive gyökerében') 'érthető hibaüzenet'
   } finally { subst V: /D | Out-Null }
 }
 
