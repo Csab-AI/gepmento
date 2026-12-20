@@ -235,6 +235,7 @@ SSD_TORLES="nem SSD"; NYELV_ALLAPOT="nincs adat"
 case "$LNEV" in nvme*) command -v nvme >/dev/null || { nd="$(pendrive_mappa mint22 || true)"; [ -n "$nd" ] && dpkg -i "$nd"/nvme-cli_*.deb >>"$NAPLO" 2>&1 || true; } ;; esac
 if [ "$FORGO" = 0 ] && [ -z "$TESZT_WIPE_MB" ]; then ssd_torles; fi
 KEZD=$(date +%s)
+ERRTRAP="$(trap -p ERR)"; trap - ERR   # a csővezeték (pipefail) hibája itt ne dobja el a valódi hibaüzenetet
 set +e
 dd if=/dev/zero of="$LEMEZ" bs=4M iflag=count_bytes count="$IRANDO" oflag=direct status=progress 2>&1 \
   | stdbuf -oL tr '\r' '\n' | while read -r sor; do
@@ -248,7 +249,8 @@ dd if=/dev/zero of="$LEMEZ" bs=4M iflag=count_bytes count="$IRANDO" oflag=direct
     done
 rc=${PIPESTATUS[0]}
 set -e
-[ "$rc" = 0 ] || hiba "Írási hiba a lemezen. A lemez valószínűleg hibás: ne add tovább így, cseréld ki."
+eval "$ERRTRAP"
+[ "$rc" = 0 ] || hiba "Írási hiba a lemezen (dd kód: $rc, részletek: $NAPLO). A lemez valószínűleg hibás: ne add tovább így, cseréld ki."
 sync
 jelez 1 100 "A felülírás kész ($(( ($(date +%s)-KEZD)/60 )) perc)"
 
