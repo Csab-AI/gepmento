@@ -8,12 +8,12 @@
 
 ## Mit csinál?
 
-1. **Felmérés Windowsban** – a `FELMERES.exe` (Windows XP SP2-től fut, telepítés nélkül) megnézi a processzort, a memóriát és az indítási módot, és megmondja, melyik rendszer illik a géphez.
+1. **Felmérés Windowsban** – a `FELMERES.exe` (Windows XP SP2-től fut, telepítés nélkül) megnézi a processzort, a memóriát és az indítási módot, jelzi, ha Broadcom Wi-Fi-kártya van a gépben, és megmondja, melyik rendszer illik a géphez.
 2. **Indítás a pendrive-ról** – a pendrive [Ventoy](https://www.ventoy.net/) menüjéből választható: Linux Mint Xfce, MATE, Cinnamon (64 bites gépekre) vagy antiX (32 bites és nagyon régi gépekre). A rendszer előbb kipróbálható, a gépen ilyenkor semmi nem változik.
 3. **Telepítés** – a „Második rajt” ablak a pendrive-ról indított rendszerben magától megnyílik. Telepítéskor:
    - SSD-n előbb a gyártó saját biztonságos törlését próbálja (NVMe format/sanitize, ATA Secure Erase), ha nem érhető el: TRIM;
    - a teljes lemezt nullákkal felülírja, és 64 véletlen mintával, valamint az elejét és a végét visszaolvasva ellenőrzi;
-   - telepíti a rendszert magyar nyelvvel, magyar billentyűzettel, budapesti időzónával – a magyar nyelvi csomagokat internet nélkül, a pendrive-ról;
+   - telepíti a rendszert magyar nyelvvel, magyar billentyűzettel, budapesti időzónával – a magyar nyelvi csomagokat, a multimédia-kodekeket (`mint-meta-codecs`) és a Firefox/Thunderbird magyar nyelvét internet nélkül, a pendrive-ról (Mintnél; a rendszerfrissítések internetet kérnek). Broadcom Wi-Fi-kártyás gépen a meghajtót is felteszi, a Mint ISO saját csomagtárából;
    - OEM-módba állítja: az első indításkor az új tulajdonos adja meg a nevét és a jelszavát.
 4. **Segéd a célgépen** – a menüben a „Segéd – kérdezz a gépről” pont 26 előre megírt, ellenőrzött választ ad a mindennapi kérdésekre (wifi, nyomtatás, programok, fájlok, frissítés…), szabad kérdésekre pedig egy kis helyi AI-modell felel. **Internet nem kell hozzá, semmi nem megy ki a gépről.** Csak akkor fut, ha a felhasználó elindítja. Az AI tévedhet; ezt a felület ki is írja.
 
@@ -33,6 +33,8 @@ Három lépés, részletes, képernyőről képernyőre leírással: **[KEZIKONY
 3. Dupla kattintás a pendrive-on a **`LETOLTES.cmd`**-re: letölti a Linux Mint 22.3 (Xfce/MATE/Cinnamon) és az antiX 26.1 rendszerképet, valamint a két helyi AI-modellt a hivatalos forrásokból, megszakítás után folytatja, és mindent SHA-256-tal ellenőriz. A munkát a `letoltes.ps1` végzi – szöveges fájl, bárki elolvashatja; a letöltési lista a `letoltesek.json`.
 
 Haladóknak: a kiadásban van egy egylépéses Windows-program is (`GepmentoPendrive.exe`), amely a fentieket egyben elvégzi. Aláíratlan, ezért a víruskeresők gyanúsnak jelölhetik; a fenti háromlépéses út ezt nem igényli.
+
+Az offline csomagok listáját (`tools/offline_csomagok.lista`, SHA-256-tal) a `tools/offline_lista.py` állítja elő a három Mint ISO csomaglistájából; érdemes újrafuttatni új Mint-kiadásnál, mert a Firefox/Thunderbird verziója és a csomagforrások változnak. A kodekek és a böngészők (kb. 210 MB) csak a pendrive `Nyelv/mint22/` mappájában vannak, az indítócsomagba (ami a gép memóriájába töltődik) nem kerülnek.
 
 ## Fordítás
 

@@ -62,6 +62,10 @@ ellenoriz() { # $1 tgz, többi: kötelezően futtatható fájlok
 }
 ellenoriz "$T/mint.tgz" scripts/casper-bottom/99masodikrajt masodik-rajt/rajt-telepit.sh masodik-rajt/rajt_gui.py masodik-rajt/seged/seged.py
 tar -tzf "$T/mint.tgz" > "$T/lista"; grep -q '^masodik-rajt/nyelv/mint22/language-pack-hu-base_' "$T/lista" || hiba "mint: nincsenek benne a nyelvi csomagok"
+# a kodekek és a böngészők (több száz MB) csak a pendrive adatpartícióján lehetnek, az indítócsomagba nem kerülhetnek:
+# az a gép memóriájába töltődik, a régi gépeken pedig kevés van
+grep -qE '/(kodek|bongeszo|vissza)/' "$T/lista" && hiba "mint: a kodek/bongeszo csomagok nem kerülhetnek az indítócsomagba"
+[ "$(stat -c %s "$T/mint.tgz")" -lt 50000000 ] || hiba "mint: az indítócsomag túl nagy (a régi gépek memóriája kevés)"
 ellenoriz "$T/antix.tgz" live/custom/antiX/9.sh masodik-rajt/rajt-telepit.sh masodik-rajt/rajt_gui.py \
   masodik-rajt/oem_elso_indulas.py masodik-rajt/oem_inditas.sh masodik-rajt/seged/seged.py
 

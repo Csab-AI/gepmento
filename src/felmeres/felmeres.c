@@ -260,6 +260,57 @@ static void step_usb_volumes(void)
     }
 }
 
+/* ---------- Broadcom Wi-Fi ---------- */
+/* PCI-azonosítók (14E4:xxxx), amelyekhez a Mint a "wl" (broadcom-sta) meghajtót használja; a Második rajt telepítő
+   ezt a Mint saját csomagtárából, internet nélkül felteszi. A Windows eszköz-nyilvántartásából olvassuk. */
+static int hex4(const WCHAR *s)
+{
+    int v = 0, i;
+    for (i = 0; i < 4; i++) {
+        WCHAR c = s[i];
+        v <<= 4;
+        if (c >= L'0' && c <= L'9') v |= c - L'0';
+        else if (c >= L'a' && c <= L'f') v |= c - L'a' + 10;
+        else if (c >= L'A' && c <= L'F') v |= c - L'A' + 10;
+        else return -1;
+    }
+    return v;
+}
+
+static int has_broadcom_wifi(void)
+{
+    static const WCHAR pre[] = L"VEN_14E4&DEV_";
+    static const unsigned short ids[] = {0x4311, 0x4312, 0x4313, 0x4315, 0x4328, 0x4329, 0x432a, 0x432b, 0x432c,
+                                         0x432d, 0x4331, 0x4353, 0x4357, 0x4358, 0x4359, 0x4365, 0x43a0, 0x43b1};
+    HKEY h;
+    WCHAR nm[200];
+    DWORD i, n;
+    int found = 0, k, j, id;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Enum\\PCI", 0, KEY_READ, &h) != ERROR_SUCCESS)
+        return 0;
+    for (i = 0; !found; i++) {
+        n = 200;
+        if (RegEnumKeyExW(h, i, nm, &n, NULL, NULL, NULL, NULL) != ERROR_SUCCESS) break;
+        if (n < 17) continue;
+        for (k = 0; pre[k]; k++)
+            if ((nm[k] | 0x20) != (pre[k] | 0x20)) break;
+        if (pre[k]) continue;
+        id = hex4(nm + 13);
+        for (j = 0; j < (int)(sizeof(ids) / sizeof(ids[0])); j++)
+            if (id == ids[j]) found = 1;
+    }
+    RegCloseKey(h);
+    return found;
+}
+
+static void step_wifi(void)
+{
+    if (!has_broadcom_wifi()) return;
+    post_line(L"Wi-Fi    Broadcom Wi-Fi-kártya van a gépben.");
+    post_line(L"    A Linux Mint telepítő a meghajtóját magától feltelepíti, internet nélkül is.");
+    post_line(L"    Az antiX-hez és bármilyen későbbi javításhoz kábeles internet kell az első beállításnál.");
+}
+
 /* ---------- ajánlás ---------- */
 static const WCHAR *recommendation(void)
 {
@@ -294,6 +345,7 @@ static DWORD WINAPI worker(LPVOID p)
     PostMessageW(g_wnd, WM_APP_STEP, 3, 0);
     step_disks();
     step_usb_volumes();
+    step_wifi();
     PostMessageW(g_wnd, WM_APP_DONE, 0, 0);
     return 0;
 }

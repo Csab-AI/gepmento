@@ -403,6 +403,33 @@ class Ablak(Gtk.Window):
             self.naplo.insert(self.naplo.get_end_iter(), sor + '\n')
         return True
 
+    def offline_szoveg(self):
+        """mi települt a pendrive-ról internet nélkül (a telepítő /tmp/masodik-rajt-allapot.txt fájlja alapján)"""
+        d = {}
+        try:
+            with open('/tmp/masodik-rajt-allapot.txt', encoding='utf-8') as f:
+                for sor in f:
+                    k, _, v = sor.strip().partition('=')
+                    d[k] = v
+        except OSError:
+            pass
+        wifi = ' A gépben Broadcom Wi-Fi-kártya van: a meghajtóját is telepítettük.' \
+            if d.get('wifi', '').startswith('Broadcom Wi-Fi meghajtó telepítve') else ''
+        kodek = d.get('kodek', '').startswith('telepítve')
+        bongeszo = d.get('bongeszo', '').startswith('telepítve')
+        if kodek and bongeszo:
+            return ('A magyar nyelv és helyesírás, a multimédia-kodekek, valamint a Firefox és a Thunderbird magyar '
+                    'nyelve a pendrive-ról települt, internet nélkül. Az első indításkor a beállító rákérdez a '
+                    'multimédia-kodekekre: azokat már telepítettük, ott nem kell semmit bejelölni.' + wifi)
+        szoveg = 'A magyar nyelv és helyesírás a pendrive-ról települt.'
+        if kodek:
+            szoveg += ' A multimédia-kodekek is felkerültek, a beállító kérdésénél nem kell bejelölni őket.'
+        else:
+            szoveg += ' A multimédia-kodekeket a beállító internetkapcsolattal tudja telepíteni.'
+        if not bongeszo:
+            szoveg += ' A böngésző és a levelező magyar nyelvi csomagja internetkapcsolattal tölthető le később.'
+        return szoveg + wifi
+
     def vege(self):
         rc = self.folyamat.wait()
         self.fut = False
@@ -411,8 +438,7 @@ class Ablak(Gtk.Window):
             box = self.lap('kesz', 'Kész!', f'A telepítés {perc} perc alatt lefutott.')
             self.szoveg(box, 'Kapcsold ki a gépet, és húzd ki a pendrive-ot. Bekapcsoláskor elindul a beállító: '
                              'az új tulajdonos ott választ nyelvet, megadja a nevét, a felhasználónevét és a jelszavát.\n\n'
-                             'A magyar nyelv és helyesírás a pendrive-ról települt. A böngésző és a levelező magyar '
-                             'nyelvi csomagja internetkapcsolattal tölthető le később.\n\n'
+                             + self.offline_szoveg() + '\n\n'
                              'Az új tulajdonosnak a menüben a „Segéd – kérdezz a gépről” pont segít a gép használatában.', 'jo')
             self.gombsor(box, ('Gép kikapcsolása', lambda: kikapcsol('poweroff'), 'fo'),
                          ('Újraindítás', lambda: kikapcsol('reboot'), None))

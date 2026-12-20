@@ -1,7 +1,7 @@
 #!/bin/bash
 # Gépmentő – külső függőségek letöltése a hivatalos forrásokból, rögzített ellenőrzőösszeggel.
 # Semmi nem kerül a tárolóba: a fordításkor töltjük le, és ha bármelyik hash eltér, leáll.
-# Kimenet: build/deps/nyelv/mint22/*.deb  és  build/deps/seged/{engine.js,core.wasm,compat.wasm}
+# Kimenet: build/deps/nyelv/mint22/*.deb (+ kodek/, bongeszo/, vissza/ almappa)  és  build/deps/seged/{engine.js,core.wasm,compat.wasm}
 set -euo pipefail
 GYOKER="$(cd "$(dirname "$0")/.." && pwd)"
 KI="$GYOKER/build/deps"
@@ -26,6 +26,19 @@ b78a339c45325acb1626e24671b871d0e9f35b1904ad44769be43967afb284c0 pool/main/l/lan
 8b0d7063e7a38ad75fe3527b2c0ddda906b5b8b46c2d41f54fb9c0d19bf91fe0 pool/main/libr/libreoffice/libreoffice-l10n-hu_24.2.7-0ubuntu0.24.04.7_all.deb
 2e2bf58e08848870834e31f7c38927bf8a862d875773faa8b4baa1768c09720b pool/main/n/nvme-cli/nvme-cli_2.8-1ubuntu0.1_amd64.deb
 EOF
+
+# Offline telepítendő csomagok: multimédia-kodekek (kodek/), a Firefox/Thunderbird magyar nyelvi csomagja
+# a hozzájuk illő Firefox/Thunderbird verzióval (bongeszo/), és a lecserélt csomag régi verziója (vissza/). A lista: tools/offline_csomagok.lista
+# (a tools/offline_lista.py állítja elő a Mint ISO-k csomaglistáiból). Ezek NEM kerülnek az indítócsomagba
+# (a gép memóriájában nem foglalnak helyet), csak a pendrive Nyelv/mint22/<csoport>/ mappájába.
+rm -f "$KI/nyelv/mint22/kodek/ELTAVOLIT"; mkdir -p "$KI/nyelv/mint22/kodek"
+while read -r sha csop url; do
+  case "$sha" in ''|'#'*) continue ;; esac
+  # "-  eltavolit  <csomag>": amit a telepítés előtt el kell távolítani (a "vissza/" mappa régi verziója hibánál visszatehető)
+  if [ "$sha" = "-" ]; then echo "$url" >> "$KI/nyelv/mint22/kodek/ELTAVOLIT"; continue; fi
+  mkdir -p "$KI/nyelv/mint22/$csop"
+  letolt "$url" "$KI/nyelv/mint22/$csop/$(basename "$url")" "$sha"
+done < "$GYOKER/tools/offline_csomagok.lista"
 
 # Helyi AI-motor: @wllama/wllama 4.0.0 (MIT, llama.cpp alapú) – registry.npmjs.org
 curl -fsSL --retry 3 -o "$KI/tmp/wllama.tgz" https://registry.npmjs.org/@wllama/wllama/-/wllama-4.0.0.tgz || hiba "wllama"

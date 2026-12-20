@@ -41,11 +41,11 @@ takarit() {
 }
 
 # a pendrive adatpartíciója (Ventoy) alatti Nyelv/<név> mappa megkeresése (csak olvasásra csatolva)
-pendrive_mappa() {
+pendrive_mappa() { # $1: név (mint22); $2: ha meg van adva, csak a pendrive adatpartíciójáról (nem az indítócsomagból)
   local nev="$1" d="" m dev
   if [ -n "$NYELV" ] && [ -d "$NYELV" ]; then echo "$NYELV"; return 0; fi
   # 1. a telepítővel együtt érkezett csomagok (a Ventoy alatt a pendrive partíciója nem mindig csatolható)
-  [ -d "$ITT/nyelv/$nev" ] && { echo "$ITT/nyelv/$nev"; return 0; }
+  [ -z "${2:-}" ] && [ -d "$ITT/nyelv/$nev" ] && { echo "$ITT/nyelv/$nev"; return 0; }
   local gy; gy="$(pendrive_gyoker)" || return 1
   [ -d "$gy/Nyelv/$nev" ] && { echo "$gy/Nyelv/$nev"; return 0; }
   return 1
@@ -416,6 +416,83 @@ else
 fi
 ch locale-gen >/dev/null 2>&1 || true
 jelez 5 80 "Magyar nyelvi csomagok"
+
+# multimédia-kodekek és magyar nyelvű böngésző/levelező a pendrive Nyelv/mint22 mappájából (internet nélkül).
+# Ezek nagyok, ezért nem az indítócsomagban vannak (az a gép memóriájába töltődik), hanem csak a pendrive-on.
+offline_telepit() { # $1: mappa a pendrive-on, $2: rövid név; 0 = telepítve, 2 = nincs ilyen mappa, más = hiba
+  local mp="$1" nev="$2" t="$CEL/tmp/rajt-$2" p rc=0
+  ls "$mp"/*.deb >/dev/null 2>&1 || return 2
+  mkdir -p "$t"; cp "$mp"/*.deb "$t/"
+  # amit a csomagok lecserélnek (pl. libavcodec60 -> libavcodec-extra60): a dpkg az ütközést nem oldja fel
+  if [ -f "$mp/ELTAVOLIT" ]; then
+    while read -r p; do
+      [ -n "$p" ] && ch dpkg --remove --force-depends "$p" >>"$NAPLO" 2>&1 || true
+    done < "$mp/ELTAVOLIT"
+  fi
+  ch sh -c "dpkg -i /tmp/rajt-$nev/*.deb" >>"$NAPLO" 2>&1 || rc=1
+  if [ "$rc" != 0 ] && ls "$mp/../vissza/"*.deb >/dev/null 2>&1; then  # hiba: az eltávolított csomag régi verziója vissza
+    mkdir -p "$CEL/tmp/rajt-vissza"; cp "$mp/../vissza/"*.deb "$CEL/tmp/rajt-vissza/"
+    ch sh -c 'dpkg -i /tmp/rajt-vissza/*.deb' >>"$NAPLO" 2>&1 || true
+    rm -rf "$CEL/tmp/rajt-vissza"
+  fi
+  rm -rf "$t"
+  return $rc
+}
+KODEK_ALLAPOT="nem voltak elérhetők a pendrive-on"; BONGESZO_ALLAPOT="nem voltak elérhetők a pendrive-on"
+KD="$(pendrive_mappa mint22 pendrive || true)"
+if [ -n "$KD" ] && [ -d "$KD/kodek" ]; then
+  jelez 5 82 "Multimédia-kodekek telepítése a pendrive-ról"
+  if offline_telepit "$KD/kodek" kodek; then
+    echo "Multimédia-kodekek telepítve a pendrive-ról"; KODEK_ALLAPOT="telepítve (offline)"
+  else
+    echo "Figyelmeztetés: a kodekek telepítése nem sikerült (nem végzetes)"; KODEK_ALLAPOT="hiba, internettel pótolható"
+  fi
+fi
+if [ -n "$KD" ] && [ -d "$KD/bongeszo" ]; then
+  jelez 5 86 "Firefox és Thunderbird magyar nyelvvel"
+  # a többi nyelv csomagját (a purge-ból esetleg kimaradtat) le kell venni, különben a Firefox/Thunderbird frissítése megakad rajtuk
+  LOC="$(ch dpkg-query -W -f='${Package}\n' 'firefox-locale-*' 'thunderbird-locale-*' 2>/dev/null | grep -v -e '-hu$' || true)"
+  # shellcheck disable=SC2086
+  [ -z "$LOC" ] || ch dpkg --purge $LOC >>"$NAPLO" 2>&1 || true
+  if offline_telepit "$KD/bongeszo" bongeszo; then
+    echo "Firefox és Thunderbird magyar nyelvvel telepítve a pendrive-ról"; BONGESZO_ALLAPOT="telepítve (offline)"
+  else
+    echo "Figyelmeztetés: a Firefox/Thunderbird magyar csomagja nem települt (nem végzetes)"; BONGESZO_ALLAPOT="hiba, internettel pótolható"
+  fi
+fi
+
+# Broadcom Wi-Fi (sok 2008–2014 körüli laptopban van): a Mint ISO saját csomagtárából (pool) tesszük fel a meghajtót.
+# A dkms, a gcc és a kernelfejlécek már a telepített rendszerben vannak, ezért internet nélkül lefordul.
+broadcom_wifi() {
+  local d id
+  for d in /sys/bus/pci/devices/*; do
+    [ "$(cat "$d/vendor" 2>/dev/null)" = 0x14e4 ] || continue
+    id="$(cat "$d/device" 2>/dev/null)"
+    case "$id" in
+      0x4311|0x4312|0x4313|0x4315|0x4328|0x4329|0x432a|0x432b|0x432c|0x432d|0x4331|0x4353|0x4357|0x4358|0x4359|0x4365|0x43a0|0x43b1) return 0 ;;
+    esac
+  done
+  return 1
+}
+WIFI_ALLAPOT="nincs Broadcom Wi-Fi a gépben"
+if broadcom_wifi; then
+  WIFI_ALLAPOT="Broadcom Wi-Fi: a meghajtó nem települt (kábeles internettel az Illesztőprogram-kezelőből pótolható)"
+  if [ -n "$(deb broadcom-sta-dkms)" ] && [ -n "$(deb bcmwl-kernel-source)" ]; then
+    jelez 5 88 "Broadcom Wi-Fi meghajtó"
+    mkdir -p "$CEL/tmp/rajt-bcm"
+    cp "$(deb broadcom-sta-dkms)" "$(deb bcmwl-kernel-source)" "$CEL/tmp/rajt-bcm/"
+    KVER="$(ls "$CEL/lib/modules" 2>/dev/null | sort -V | tail -1)"
+    if ch sh -c 'dpkg -i /tmp/rajt-bcm/broadcom-sta-dkms_*.deb /tmp/rajt-bcm/bcmwl-kernel-source_*.deb' >>"$NAPLO" 2>&1 \
+       && { [ -z "$KVER" ] || ch dkms autoinstall -k "$KVER" >>"$NAPLO" 2>&1; } \
+       && { [ -z "$KVER" ] || ch depmod -a "$KVER" >>"$NAPLO" 2>&1; }; then
+      echo "Broadcom Wi-Fi meghajtó telepítve a Mint csomagtárából"; WIFI_ALLAPOT="Broadcom Wi-Fi meghajtó telepítve (offline)"
+    else
+      echo "Figyelmeztetés: a Broadcom Wi-Fi meghajtó nem települt (nem végzetes)"
+    fi
+    rm -rf "$CEL/tmp/rajt-bcm"
+  fi
+fi
+printf 'kodek=%s\nbongeszo=%s\nwifi=%s\n' "$KODEK_ALLAPOT" "$BONGESZO_ALLAPOT" "$WIFI_ALLAPOT" > /tmp/masodik-rajt-allapot.txt
 else
 # antiX: az élő rendszer elemeinek eltávolítása az antiX saját szkriptjével
 if [ -x /usr/sbin/live-to-installed ]; then
@@ -552,6 +629,8 @@ jelez 6 100 "Rendszerbetöltő kész"
 
 # ---------------------------------------------------------------- 7. zárás
 jelez 7 0 "Zárás és ellenőrzés"
+# a telepítő-lemezre ("cdrom:") mutató apt-forrás a telepítés után már nem létezik, hibát okozna
+sed -i '/^[[:space:]]*deb.*cdrom:/d' "$CEL/etc/apt/sources.list" "$CEL"/etc/apt/sources.list.d/*.list 2>/dev/null || true
 rm -rf "$CEL/tmp/rajt-deb"
 mkdir -p "$CEL/var/log/installer"
 {
@@ -559,6 +638,9 @@ mkdir -p "$CEL/var/log/installer"
   echo "Rendszer: $RENDSZER $(cat /cdrom/.disk/info 2>/dev/null || cat /etc/antix-version 2>/dev/null || echo)"
   echo "SSD hardveres törlés: $SSD_TORLES"
   echo "Nyelv: $NYELV_ALLAPOT"
+  echo "Kodekek: ${KODEK_ALLAPOT:-nincs adat}"
+  echo "Firefox/Thunderbird magyar: ${BONGESZO_ALLAPOT:-nincs adat}"
+  echo "Wi-Fi: ${WIFI_ALLAPOT:-nincs adat}"
   echo "Segéd: ${SEGED_ALLAPOT:-nincs}"
   echo "Lemez: $MODELL, $((MERET/1000000000)) GB, $( [ "$FORGO" = 1 ] && echo HDD || echo SSD )"
   echo "Felülírás: teljes, nullákkal; ellenőrzés: 64 véletlen minta + eleje és vége"
