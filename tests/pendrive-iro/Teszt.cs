@@ -29,10 +29,11 @@ static class Teszt
 
     class AlLemez : ILemezMuvelet
     {
-        public bool Siker = true; public VtoyEfiEredmeny Efi = new VtoyEfiEredmeny { Rendben = true }; public List<string> Hivasok = new List<string>();
+        public bool Siker = true; public bool Azonos = true; public VtoyEfiEredmeny Efi = new VtoyEfiEredmeny { Rendben = true }; public List<string> Hivasok = new List<string>();
         public bool VentoyTelepit(string m, int l, bool f, Action<int> sz, Action<string> n, CancellationToken s)
         { Hivasok.Add((f ? "U" : "I") + l + ":" + File.Exists(Path.Combine(m, "Ventoy2Disk.exe"))); sz(100); return Siker; }
         public char VentoyBetu(int l) { return 'Z'; }
+        public bool UgyanazALemez(UsbLemez l) { return Azonos; }
         public VtoyEfiEredmeny EfiEllenoriz(int l) { return Efi; }
         public long SzabadHely(char b) { return long.MaxValue; }
     }
@@ -151,6 +152,11 @@ static class Teszt
         Nyel(() => new Folyamat(b, new Jelzo(), al) { GyokerFelulirva = pd }.Futtat(CancellationToken.None), "hibás VTOYEFI esetén megáll");
         al.Efi = new VtoyEfiEredmeny { Rendben = true }; al.Siker = false;
         Nyel(() => new Folyamat(b, new Jelzo(), al) { GyokerFelulirva = pd }.Futtat(CancellationToken.None), "sikertelen Ventoy-telepítésnél megáll");
+        // közben kicserélt pendrive: a Ventoy el sem indul
+        al.Siker = true; al.Azonos = false; al.Hivasok.Clear();
+        Nyel(() => new Folyamat(b, new Jelzo(), al) { GyokerFelulirva = pd }.Futtat(CancellationToken.None), "kicserélt pendrive esetén megáll");
+        Ell(al.Hivasok.Count == 0, "kicserélt pendrive esetén a Ventoy nem fut le");
+        al.Azonos = true;
 
         // Store-csomag: a Ventoy és a Gépmentő zip a programmal együtt érkezik, nem tölti le őket
         al.Efi = new VtoyEfiEredmeny { Rendben = true }; al.Siker = true; al.Hivasok.Clear();

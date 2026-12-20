@@ -33,6 +33,7 @@ namespace Gepmento
         char VentoyBetu(int lemez);
         VtoyEfiEredmeny EfiEllenoriz(int lemez);
         long SzabadHely(char betu);
+        bool UgyanazALemez(UsbLemez lemez);    // közvetlenül írás előtt: még mindig ugyanaz a pendrive van-e ezen a sorszámon
     }
 
     public class WindowsLemez : ILemezMuvelet
@@ -41,6 +42,12 @@ namespace Gepmento
         public char VentoyBetu(int l) { return Lemezek.VentoyBetu(l, 90); }
         public VtoyEfiEredmeny EfiEllenoriz(int l) { using (var s = Lemezek.NyersMegnyit(l)) return Particio.Ellenoriz(s); }
         public long SzabadHely(char b) { return new DriveInfo(b + ":\\").AvailableFreeSpace; }
+        public bool UgyanazALemez(UsbLemez l)
+        {
+            foreach (var m in Lemezek.Usb())
+                if (m.Szam == l.Szam) return m.Meret == l.Meret && string.Equals(m.Nev, l.Nev, StringComparison.Ordinal);
+            return false;
+        }
     }
 
     public class Folyamat
@@ -74,6 +81,8 @@ namespace Gepmento
             // 2. Ventoy telepítése vagy frissítése
             j.Lepes(b.Frissites ? "A Ventoy frissítése (a pendrive tartalma megmarad)" : "A Ventoy telepítése (a pendrive törlődik)");
             j.Haladas(0, "");
+            if (!lm.UgyanazALemez(b.Lemez))
+                throw new IOException("A kiválasztott pendrive közben megváltozott vagy kihúzták (" + b.Lemez.Felirat() + "). Biztonsági okból nem írok rá: indítsd újra a programot, és válaszd ki újra a pendrive-ot.");
             bool ok = lm.VentoyTelepit(ventoyMappa, b.Lemez.Szam, b.Frissites, p => j.Haladas(p / 100.0, p + "%"), n, stop);
             if (!ok) throw new IOException("A Ventoy " + (b.Frissites ? "frissítése" : "telepítése") + " nem sikerült. A részletek a naplóban.");
             var efi = lm.EfiEllenoriz(b.Lemez.Szam);
