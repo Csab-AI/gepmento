@@ -11,6 +11,7 @@ CEL=/mnt/masodik-rajt-cel
 NAPLO=/tmp/masodik-rajt-telepites.log
 LEMEZ="" MEGEROSITES="" FIRMWARE="" TESZT_WIPE_MB="" CSAK_BETOLTO=""
 SQUASH="" POOL="" RENDSZER="" NYELV="" FWBIT=64
+SSD_TORLES="nem SSD" NYELV_ALLAPOT="nincs adat"   # a javító módban (--csak-betolto) is legyen értékük (set -u)
 ITT="$(dirname "$(readlink -f "$0")")"
 
 while [ $# -gt 0 ]; do
@@ -31,7 +32,7 @@ done
 exec > >(tee -a "$NAPLO") 2>&1
 jelez() { printf '@@ %s %s %s\n' "$1" "$2" "$3"; }
 hiba() { trap - ERR; printf '@@ HIBA 0 %s\n' "$1"; takarit; exit 1; }
-trap 'rc=$?; [ $rc -ne 0 ] && printf "@@ HIBA 0 Váratlan hiba (%s. sor, kód: %s). Részletek: %s\n" "$LINENO" "$rc" "$NAPLO"; takarit; exit $rc' ERR
+trap 'rc=$?; [ "$BASHPID" = "$$" ] || exit $rc; [ $rc -ne 0 ] && printf "@@ HIBA 0 Váratlan hiba (%s. sor, kód: %s). Részletek: %s\n" "$LINENO" "$rc" "$NAPLO"; takarit; exit $rc' ERR
 takarit() {
   set +e
   for m in $(findmnt -rn -o TARGET | grep "^$CEL" | sort -r); do umount -l "$m" 2>/dev/null || true; done
@@ -99,16 +100,17 @@ vedett_lemezek() {
   findmnt -rn -o SOURCE | grep '^/dev/' | sed 's/\[.*//' | sort -u | while read -r src; do
     [ -b "$src" ] || continue
     lsblk -sn -o NAME,TYPE "$src" 2>/dev/null | awk '$2=="disk"{gsub(/^[^[:alnum:]]+/,"",$1); print $1}'
-  done
+  done || true
   losetup -n -O BACK-FILE 2>/dev/null | while read -r f; do
     [ -e "$f" ] || continue
     src="$(df --output=source "$f" 2>/dev/null | tail -1)"
     [ -b "$src" ] && lsblk -sn -o NAME,TYPE "$src" | awk '$2=="disk"{gsub(/^[^[:alnum:]]+/,"",$1); print $1}'
-  done
+  done || true
   [ -e /dev/mapper/ventoy ] && lsblk -sn -o NAME,TYPE /dev/mapper/ventoy | awk '$2=="disk"{gsub(/^[^[:alnum:]]+/,"",$1); print $1}'
   true
 }
-if vedett_lemezek | sort -u | grep -qx "$LNEV"; then
+VEDETT="$(vedett_lemezek | sort -u)"
+if grep -qx "$LNEV" <<<"$VEDETT"; then
   hiba "A(z) $LNEV lemezről fut a rendszer (pendrive). Ezt nem lehet törölni."
 fi
 
@@ -179,7 +181,7 @@ for part in $(lsblk -ln -o NAME "$LEMEZ" | tail -n +2); do
   swapoff "/dev/$part" 2>/dev/null || true
   umount -f "/dev/$part" 2>/dev/null || true
 done
-if lsblk -ln -o MOUNTPOINT "$LEMEZ" | grep -q .; then
+if grep -q . <<<"$(lsblk -ln -o MOUNTPOINT "$LEMEZ")"; then
   hiba "A lemez egyik része használatban van. Indítsd újra a gépet a pendrive-ról, és ne nyiss meg rajta mappát."
 fi
 
@@ -202,7 +204,7 @@ ssd_torles() {
           ok="NVMe format (secure erase)"
         elif nvme sanitize "$ctrl" --sanact=2 >>"$NAPLO" 2>&1; then
           for i in $(seq 1 600); do
-            nvme sanitize-log "$ctrl" 2>/dev/null | grep -qiE 'sstat.*0x[0-9a-f]*[1-9]|completed' && break
+            grep -qiE 'sstat.*0x[0-9a-f]*[1-9]|completed' <<<"$(nvme sanitize-log "$ctrl" 2>/dev/null)" && break
             sleep 2
           done
           ok="NVMe sanitize (block erase)"
@@ -211,11 +213,11 @@ ssd_torles() {
     *)
       if command -v hdparm >/dev/null; then
         local hi; hi="$(hdparm -I "$LEMEZ" 2>/dev/null)"
-        if echo "$hi" | grep -qE '^[[:space:]]+supported:[[:space:]]+enhanced erase|SECURITY ERASE UNIT'; then
-          if echo "$hi" | grep -qE '^[[:space:]]+not[[:space:]]+frozen' && echo "$hi" | grep -qE '^[[:space:]]+not[[:space:]]+enabled'; then
+        if grep -qE '^[[:space:]]+supported:[[:space:]]+enhanced erase|SECURITY ERASE UNIT' <<<"$hi"; then
+          if grep -qE '^[[:space:]]+not[[:space:]]+frozen' <<<"$hi" && grep -qE '^[[:space:]]+not[[:space:]]+enabled' <<<"$hi"; then
             jelez 1 0 "SSD: hardveres törlés (ATA Secure Erase)"
             local mod=--security-erase
-            echo "$hi" | grep -qE '^[[:space:]]+supported:[[:space:]]+enhanced erase' && mod=--security-erase-enhanced
+            grep -qE '^[[:space:]]+supported:[[:space:]]+enhanced erase' <<<"$hi" && mod=--security-erase-enhanced
             if hdparm --user-master u --security-set-pass rajt "$LEMEZ" >>"$NAPLO" 2>&1; then
               if hdparm --user-master u $mod rajt "$LEMEZ" >>"$NAPLO" 2>&1; then ok="ATA Secure Erase ($mod)"
               else hdparm --user-master u --security-disable rajt "$LEMEZ" >>"$NAPLO" 2>&1; echo "SSD: az ATA Secure Erase nem sikerült, a jelszó törölve"; fi
@@ -571,7 +573,7 @@ fi
 jelez 6 0 "Rendszerbetöltő telepítése ($FIRMWARE)"
 if [ "$RENDSZER" = antix ]; then
   if [ "$FIRMWARE" = uefi ]; then
-    NVRAM=""; ls "$CEL/sys/firmware/efi/efivars/" 2>/dev/null | grep -q . || NVRAM="--no-nvram"
+    NVRAM=""; [ -n "$(ls -A "$CEL/sys/firmware/efi/efivars/" 2>/dev/null)" ] || NVRAM="--no-nvram"
     ch grub-install --target="$EFI_CEL" --efi-directory=/boot/efi --removable --recheck $NVRAM >>"$NAPLO" 2>&1 \
       || hiba "A rendszerbetöltő (UEFI, $EFI_CEL) telepítése nem sikerült."
     [ -e "$CEL/boot/efi/EFI/BOOT/$EFI_FAJL" ] || hiba "Hiányzik az UEFI-betöltő ($EFI_FAJL)."
@@ -582,13 +584,14 @@ if [ "$RENDSZER" = antix ]; then
 elif [ "$FIRMWARE" = uefi ]; then
   # grub-pc helyett grub-efi-amd64 (a kettő ütközik); a shim és az aláírt grub már a rendszerben van
   cp "$(deb grub-efi-amd64)" "$(deb grub-efi)" "$CEL/tmp/rajt-deb/"
-  if ch dpkg-query -W -f='${Status}' grub-pc 2>/dev/null | grep -q installed; then
+  GRUBPC="$(ch dpkg-query -W -f='${Status}' grub-pc 2>/dev/null || true)"
+  if grep -q installed <<<"$GRUBPC"; then
     ch dpkg --purge --force-depends grub-gfxpayload-lists grub-pc >>"$NAPLO" 2>&1 || true
   fi
   ch sh -c 'dpkg -i /tmp/rajt-deb/grub-efi-amd64_*.deb /tmp/rajt-deb/grub-efi_*.deb' >>"$NAPLO" 2>&1 \
     || echo "Figyelmeztetés: a grub-efi csomag telepítése hibát jelzett (a betöltőt ettől függetlenül telepítem)"
   NVRAM=""
-  if ! ls "$CEL/sys/firmware/efi/efivars/" 2>/dev/null | grep -q .; then NVRAM="--no-nvram"; fi
+  if [ -z "$(ls -A "$CEL/sys/firmware/efi/efivars/" 2>/dev/null)" ]; then NVRAM="--no-nvram"; fi
   ch grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ubuntu \
       --uefi-secure-boot --recheck $NVRAM >>"$NAPLO" 2>&1 \
     || hiba "A rendszerbetöltő (UEFI) telepítése nem sikerült."
@@ -633,6 +636,9 @@ jelez 7 0 "Zárás és ellenőrzés"
 sed -i '/^[[:space:]]*deb.*cdrom:/d' "$CEL/etc/apt/sources.list" "$CEL"/etc/apt/sources.list.d/*.list 2>/dev/null || true
 rm -rf "$CEL/tmp/rajt-deb"
 mkdir -p "$CEL/var/log/installer"
+if [ -n "$CSAK_BETOLTO" ]; then
+  echo "Második rajt $VERZIO – rendszerbetöltő javítása: $(date '+%Y-%m-%d %H:%M'), indítás: $FIRMWARE" >> "$CEL/var/log/installer/masodik-rajt-javitas.txt"
+else
 {
   echo "Második rajt $VERZIO – telepítés: $(date '+%Y-%m-%d %H:%M')"
   echo "Rendszer: $RENDSZER $(cat /cdrom/.disk/info 2>/dev/null || cat /etc/antix-version 2>/dev/null || echo)"
@@ -646,6 +652,7 @@ mkdir -p "$CEL/var/log/installer"
   echo "Felülírás: teljes, nullákkal; ellenőrzés: 64 véletlen minta + eleje és vége"
   echo "Indítás: $FIRMWARE"
 } > "$CEL/var/log/installer/masodik-rajt.txt"
+fi
 cp "$NAPLO" "$CEL/var/log/installer/masodik-rajt-naplo.log" 2>/dev/null || true
 sync
 takarit
